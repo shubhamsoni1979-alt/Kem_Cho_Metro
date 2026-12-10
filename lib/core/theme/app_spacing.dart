@@ -1,0 +1,26 @@
+/// Spacing, radius and size tokens. Use these instead of raw numbers.
+abstract final class AppSpacing {
+  // Spacing scale.
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+
+  // Layout.
+  static const double screenHorizontal = lg;
+  static const double cardGap = md;
+
+  // Radius.
+  static const double radiusSm = 12;
+  static const double radiusMd = 20;
+  static const double radiusPill = 24;
+
+  // Sizes.
+  static const double minTouchTarget = 48;
+  static const double buttonHeight = 48;
+  static const double heroIcon = xxl * 2;
+  static const double progressStroke = 2.5;
+  static const double progressSize = xl;
+}
