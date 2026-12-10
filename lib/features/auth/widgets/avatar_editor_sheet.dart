@@ -6,8 +6,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/app_avatar_body.dart';
+import '../../../core/utils/app_failure.dart';
 import '../../../core/widgets/app_button.dart';
-import '../providers/avatar_providers.dart';
+import '../../../core/widgets/form_error_text.dart';
+import '../providers/profile_providers.dart';
 
 /// Opens the avatar editor. Returns the saved config, or null if the user
 /// closed it without saving.
@@ -113,7 +115,7 @@ class _AvatarEditorSheetState extends ConsumerState<AvatarEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final isSaving = ref.watch(avatarSaveProvider.select((s) => s.isLoading));
-    final hasError = ref.watch(avatarSaveProvider.select((s) => s.hasError));
+    final error = ref.watch(avatarSaveProvider.select((s) => s.error));
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -140,16 +142,7 @@ class _AvatarEditorSheetState extends ConsumerState<AvatarEditorSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (hasError)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text(
-                    "Couldn't save your avatar. Check your connection and "
-                    'try again.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: context.colors.error),
-                  ),
-                ),
+              if (error != null) FormErrorText(AppFailure.messageOf(error)),
               AppButton(label: 'Save', isLoading: isSaving, onPressed: _save),
             ],
           ),

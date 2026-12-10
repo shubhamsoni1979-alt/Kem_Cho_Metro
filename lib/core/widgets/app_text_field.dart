@@ -12,6 +12,7 @@ class AppTextField extends StatefulWidget {
     this.controller,
     this.errorText,
     this.hintText,
+    this.helperText,
     this.obscure = false,
     this.maxLength,
     this.keyboardType,
@@ -26,6 +27,9 @@ class AppTextField extends StatefulWidget {
   final TextEditingController? controller;
   final String? errorText;
   final String? hintText;
+
+  /// Grey hint under the field, e.g. "Nice, that nickname is free!".
+  final String? helperText;
   final bool obscure;
   final int? maxLength;
   final TextInputType? keyboardType;
@@ -62,6 +66,8 @@ class _AppTextFieldState extends State<AppTextField> {
       decoration: InputDecoration(
         labelText: widget.label,
         hintText: widget.hintText,
+        helperText: widget.helperText,
+        helperMaxLines: 2,
         errorText: widget.errorText,
         errorMaxLines: 3,
         counterText: '',

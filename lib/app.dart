@@ -12,9 +12,20 @@ import 'features/settings/providers/theme_mode_provider.dart';
 class KemChoMetroApp extends ConsumerWidget {
   const KemChoMetroApp({super.key});
 
+  static final GlobalKey<NavigatorState> _navigatorKey =
+      GlobalKey<NavigatorState>();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // When the user signs in or out (or the session expires), close any
+    // pushed screens (sign-up, profile) so the auth gate is on top.
+    ref.listen(isSignedInProvider.select((s) => s.value), (previous, next) {
+      if (previous != null && previous != next) {
+        _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      }
+    });
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'Kem Cho Metro',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
