@@ -23,7 +23,7 @@ class ErrorView extends StatelessWidget {
     final retry = onRetry;
     return EmptyState(
       icon: Icons.wifi_off_rounded,
-      iconColor: AppColors.error,
+      iconColor: context.colors.error,
       title: title,
       message: message,
       action: retry == null

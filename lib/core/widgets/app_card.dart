@@ -9,22 +9,20 @@ class AppCard extends StatelessWidget {
 
   final Widget child;
 
-  static const List<BoxShadow> _shadow = [
-    BoxShadow(
-      color: AppColors.shadow,
-      blurRadius: AppSpacing.lg,
-      offset: Offset(0, AppSpacing.xs),
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
+        color: colors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        boxShadow: _shadow,
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow,
+            blurRadius: AppSpacing.lg,
+            offset: const Offset(0, AppSpacing.xs),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),

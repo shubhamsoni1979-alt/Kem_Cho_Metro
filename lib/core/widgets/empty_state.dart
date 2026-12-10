@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 /// Icon, title, message and an optional action. Scrolls on small screens and
@@ -17,6 +18,8 @@ class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
   final String message;
+
+  /// Defaults to the brand orange.
   final Color? iconColor;
   final Widget? action;
 
@@ -34,7 +37,11 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ExcludeSemantics(
-              child: Icon(icon, size: AppSpacing.heroIcon, color: iconColor),
+              child: Icon(
+                icon,
+                size: AppSpacing.heroIcon,
+                color: iconColor ?? context.colors.orange,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(

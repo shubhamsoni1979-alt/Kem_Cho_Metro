@@ -4,12 +4,14 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
 import 'core/debug/widget_preview_screen.dart';
 import 'core/widgets/error_view.dart';
 import 'core/widgets/startup_error_app.dart';
+import 'data/local_storage.dart';
 import 'data/supabase_client.dart';
 
 void main() {
@@ -17,8 +19,20 @@ void main() {
     WidgetsFlutterBinding.ensureInitialized();
     _installErrorHandlers();
 
+    final SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } on Object catch (error, stack) {
+      _logError(error, stack);
+      runApp(const StartupErrorApp(title: "Couldn't start", message: _restart));
+      return;
+    }
+    final overrides = [sharedPreferencesProvider.overrideWithValue(prefs)];
+
     if (kDebugMode && Env.widgetPreview) {
-      runApp(const WidgetPreviewApp());
+      runApp(
+        ProviderScope(overrides: overrides, child: const WidgetPreviewApp()),
+      );
       return;
     }
 
@@ -39,18 +53,15 @@ void main() {
       await initSupabase();
     } on Object catch (error, stack) {
       _logError(error, stack);
-      runApp(
-        const StartupErrorApp(
-          title: "Couldn't start",
-          message: 'Please close the app and open it again.',
-        ),
-      );
+      runApp(const StartupErrorApp(title: "Couldn't start", message: _restart));
       return;
     }
 
-    runApp(const ProviderScope(child: KemChoMetroApp()));
+    runApp(ProviderScope(overrides: overrides, child: const KemChoMetroApp()));
   }, _logError);
 }
+
+const String _restart = 'Please close the app and open it again.';
 
 void _installErrorHandlers() {
   // Errors thrown while building, laying out or painting widgets.
