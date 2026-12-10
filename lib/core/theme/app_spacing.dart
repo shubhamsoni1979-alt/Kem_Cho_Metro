@@ -32,6 +32,13 @@ abstract final class AppSpacing {
   // Full-body avatar heights.
   static const double avatarBodyEditor = 180;
 
+  // Station line on Home.
+  static const double stationTileHeight = 56;
+  static const double stationRailWidth = 40;
+  static const double stationLineWidth = 4;
+  static const double stationDot = 7;
+  static const double stationDotSelected = 10;
+
   // Story-style ring around avatars.
   static const double ringWidth = 3;
   static const double ringGap = 2;

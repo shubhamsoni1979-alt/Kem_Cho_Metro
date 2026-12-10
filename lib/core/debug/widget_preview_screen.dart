@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/data/profile.dart';
 import '../../features/auth/data/profile_repository.dart';
+import '../../features/auth/providers/auth_providers.dart';
 import '../../features/auth/providers/profile_providers.dart';
 import '../../features/auth/widgets/avatar_editor_sheet.dart';
+import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
 import '../../features/settings/widgets/theme_toggle_button.dart';
 import '../models/avatar_config.dart';
@@ -44,6 +47,7 @@ class WidgetPreviewScreen extends StatelessWidget {
   const WidgetPreviewScreen({super.key});
 
   static const List<Widget> _sections = [
+    _Section(title: 'Screens', child: _ScreensDemo()),
     _Section(title: 'Buttons', child: _ButtonsDemo()),
     _Section(title: 'Avatars', child: _AvatarsDemo()),
     _Section(title: 'Full body', child: _BodiesDemo()),
@@ -299,6 +303,50 @@ class _EditorDemoState extends State<_EditorDemo> {
   }
 }
 
+class _ScreensDemo extends StatelessWidget {
+  const _ScreensDemo();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButton(
+      label: 'Open Home screen',
+      icon: Icons.home_rounded,
+      onPressed: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const HomeScreen())),
+    );
+  }
+}
+
+/// Preview-only stand-in for Supabase Auth: always signed in.
+class _PreviewAuthRepository implements AuthRepository {
+  const _PreviewAuthRepository();
+
+  @override
+  bool get isSignedIn => true;
+
+  @override
+  Stream<bool> watchSignedIn() => Stream.value(true);
+
+  @override
+  Future<void> signIn({required String email, required String password}) =>
+      Future<void>.value();
+
+  @override
+  Future<SignUpOutcome> signUp({
+    required String email,
+    required String password,
+    required String nickname,
+    required int avatarSeed,
+  }) => Future.value(SignUpOutcome.signedIn);
+
+  @override
+  Future<bool> isNicknameAvailable(String nickname) => Future.value(true);
+
+  @override
+  Future<void> signOut() => Future<void>.value();
+}
+
 /// Preview-only stand-in for Supabase: pretends to save after a short wait.
 class _PreviewProfileRepository implements ProfileRepository {
   const _PreviewProfileRepository();
@@ -319,6 +367,7 @@ class _PreviewProfileRepository implements ProfileRepository {
 
 /// Overrides main.dart applies when it opens the preview.
 final List<Override> widgetPreviewOverrides = [
+  authRepositoryProvider.overrideWithValue(const _PreviewAuthRepository()),
   profileRepositoryProvider.overrideWithValue(
     const _PreviewProfileRepository(),
   ),
