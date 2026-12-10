@@ -31,7 +31,10 @@ void main() {
 
     if (kDebugMode && Env.widgetPreview) {
       runApp(
-        ProviderScope(overrides: overrides, child: const WidgetPreviewApp()),
+        ProviderScope(
+          overrides: [...overrides, ...widgetPreviewOverrides],
+          child: const WidgetPreviewApp(),
+        ),
       );
       return;
     }

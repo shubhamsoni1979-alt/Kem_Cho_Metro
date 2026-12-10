@@ -154,6 +154,16 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         ),
       ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.background,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: c.muted,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.radiusMd),
+          ),
+        ),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: c.orange),
     );
   }

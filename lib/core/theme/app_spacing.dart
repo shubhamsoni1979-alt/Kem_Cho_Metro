@@ -28,4 +28,11 @@ abstract final class AppSpacing {
   static const double avatarSm = 28;
   static const double avatarMd = 40;
   static const double avatarLg = 56;
+
+  // Full-body avatar heights.
+  static const double avatarBodyEditor = 180;
+
+  // Story-style ring around avatars.
+  static const double ringWidth = 3;
+  static const double ringGap = 2;
 }

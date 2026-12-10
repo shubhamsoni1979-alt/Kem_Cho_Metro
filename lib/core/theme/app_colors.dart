@@ -180,14 +180,24 @@ extension AppColorsContext on BuildContext {
 }
 
 /// Fixed artwork colours for avatars. They are illustration paint, not UI
-/// colours, so they look the same in light and dark mode.
+/// colours, so avatars look the same in light and dark mode. List lengths
+/// match the option counts in AvatarConfig.
 abstract final class AvatarPalette {
   static const Color outline = Color(0xFF16161D);
+  static const Color cheek = Color(0x66FF6F91);
+  static const Color mouth = Color(0xFF7A1F2B);
+  static const Color pants = Color(0xFF2F3E5C);
+  static const Color shoes = Color(0xFF16161D);
+  static const Color groundShadow = Color(0x2E000000);
+  static const Color detailLight = Color(0xFFFFFFFF);
+  static const Color detailDark = Color(0x33000000);
+
   static const List<Color> backgrounds = [
     Color(0xFFFFD23F),
     Color(0xFF3DDC97),
     Color(0xFF4DB8FF),
-    Color(0xFFF26A1B),
+    Color(0xFFFF9A3C),
+    Color(0xFFB79CFF),
   ];
   static const List<Color> skinTones = [
     Color(0xFFFFDBB4),
@@ -200,5 +210,12 @@ abstract final class AvatarPalette {
     Color(0xFF6B3E26),
     Color(0xFFE3B04B),
     Color(0xFF1D1B4C),
+  ];
+  static const List<Color> outfits = [
+    Color(0xFFF26A1B),
+    Color(0xFF2EC4B6),
+    Color(0xFF7B61FF),
+    Color(0xFFE63946),
+    Color(0xFF1D3557),
   ];
 }
