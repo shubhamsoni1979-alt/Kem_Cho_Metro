@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "line": "East-West",
+  "stations": [
+    { "id": 1, "name": "Thaltej Gam" },
+    { "id": 2, "name": "Thaltej" },
+    { "id": 3, "name": "Doordarshan Kendra" },
+    { "id": 4, "name": "Gurukul Road" },
+    { "id": 5, "name": "Gujarat University" },
+    { "id": 6, "name": "Commerce Six Roads" },
+    { "id": 7, "name": "SP Stadium" },
+    { "id": 8, "name": "Old High Court" },
+    { "id": 9, "name": "Shahpur" },
+    { "id": 10, "name": "Gheekanta" },
+    { "id": 11, "name": "Kalupur Railway Station" },
+    { "id": 12, "name": "Kankaria East" },
+    { "id": 13, "name": "Apparel Park" },
+    { "id": 14, "name": "Amraiwadi" },
+    { "id": 15, "name": "Rabari Colony" },
+    { "id": 16, "name": "Vastral" },
+    { "id": 17, "name": "Nirant Cross Road" },
+    { "id": 18, "name": "Vastral Gam" }
+  ],
+  "trips": []
+}
