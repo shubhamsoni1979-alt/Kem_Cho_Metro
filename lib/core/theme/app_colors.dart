@@ -11,4 +11,22 @@ abstract final class AppColors {
   static const Color sky = Color(0xFF4DB8FF);
   static const Color error = Color(0xFFD93025);
   static const Color white = Color(0xFFFFFFFF);
+
+  /// Soft card shadow: ink at about 8% opacity.
+  static const Color shadow = Color(0x141D1B4C);
+
+  // Avatar artwork palette.
+  static const List<Color> avatarBackgrounds = [sun, mint, sky, primary];
+  static const List<Color> avatarSkinTones = [
+    Color(0xFFFFDBB4),
+    Color(0xFFEDB98A),
+    Color(0xFFC68642),
+    Color(0xFF8D5524),
+  ];
+  static const List<Color> avatarHair = [
+    Color(0xFF2B1B17),
+    Color(0xFF6B3E26),
+    Color(0xFFE3B04B),
+    ink,
+  ];
 }

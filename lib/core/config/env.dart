@@ -8,6 +8,9 @@ abstract final class Env {
     'SUPABASE_ANON_KEY',
   );
 
+  /// Debug only: opens the shared-widget preview instead of the app.
+  static const bool widgetPreview = bool.fromEnvironment('WIDGET_PREVIEW');
+
   /// True when both values are present and the URL looks like a Supabase URL.
   static bool get isConfigured {
     final uri = Uri.tryParse(supabaseUrl);

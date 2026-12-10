@@ -23,4 +23,9 @@ abstract final class AppSpacing {
   static const double heroIcon = xxl * 2;
   static const double progressStroke = 2.5;
   static const double progressSize = xl;
+
+  // Avatar sizes.
+  static const double avatarSm = 28;
+  static const double avatarMd = 40;
+  static const double avatarLg = 56;
 }
