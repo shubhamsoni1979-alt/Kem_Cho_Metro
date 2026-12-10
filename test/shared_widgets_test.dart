@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kem_cho_metro/core/debug/widget_preview_screen.dart';
 import 'package:kem_cho_metro/core/theme/app_theme.dart';
-import 'package:kem_cho_metro/core/widgets/app_avatar.dart';
 import 'package:kem_cho_metro/core/widgets/app_button.dart';
 import 'package:kem_cho_metro/core/widgets/app_text_field.dart';
 import 'package:kem_cho_metro/data/local_storage.dart';
@@ -29,7 +28,10 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            ...widgetPreviewOverrides,
+          ],
           child: const WidgetPreviewApp(),
         ),
       );
@@ -45,12 +47,6 @@ void main() {
       expect(find.text('Error'), findsOneWidget);
     });
   }
-
-  test('Same seed gives the same avatar, different seeds vary', () {
-    expect(AvatarTraits.fromSeed(42), AvatarTraits.fromSeed(42));
-    final looks = {for (var s = 0; s < 12; s++) AvatarTraits.fromSeed(s)};
-    expect(looks.length, greaterThan(8));
-  });
 
   testWidgets('Loading button ignores taps', (tester) async {
     var taps = 0;

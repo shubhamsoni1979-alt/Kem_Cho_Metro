@@ -1,15 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/data/profile_repository.dart';
+import '../../features/auth/providers/avatar_providers.dart';
+import '../../features/auth/widgets/avatar_editor_sheet.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
 import '../../features/settings/widgets/theme_toggle_button.dart';
+import '../models/avatar_config.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_avatar.dart';
+import '../widgets/app_avatar_body.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_snack.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/avatar_ring.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
@@ -38,6 +45,9 @@ class WidgetPreviewScreen extends StatelessWidget {
   static const List<Widget> _sections = [
     _Section(title: 'Buttons', child: _ButtonsDemo()),
     _Section(title: 'Avatars', child: _AvatarsDemo()),
+    _Section(title: 'Full body', child: _BodiesDemo()),
+    _Section(title: 'Avatar editor', child: _EditorDemo()),
+    _Section(title: '50 avatars', child: _AvatarListDemo()),
     _Section(title: 'Text fields', child: _TextFieldsDemo()),
     _Section(title: 'Card', child: _CardDemo()),
     _Section(title: 'Snack', child: _SnackDemo()),
@@ -158,6 +168,13 @@ class _AvatarsDemo extends StatelessWidget {
   const _AvatarsDemo();
 
   static const int _seedCount = 12;
+  static const AvatarConfig _sample = AvatarConfig(
+    skin: 1,
+    hairStyle: 2,
+    hairColor: 1,
+    outfit: 1,
+    background: 2,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -168,9 +185,12 @@ class _AvatarsDemo extends StatelessWidget {
           spacing: AppSpacing.md,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            AppAvatar(seed: 7, size: AppAvatarSize.small),
-            AppAvatar(seed: 7),
-            AppAvatar(seed: 7, size: AppAvatarSize.large),
+            AppAvatar(config: _sample, size: AppAvatarSize.small),
+            AppAvatar(config: _sample),
+            AppAvatar(config: _sample, size: AppAvatarSize.large),
+            AvatarRing(
+              child: AppAvatar(config: _sample, size: AppAvatarSize.large),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -179,7 +199,7 @@ class _AvatarsDemo extends StatelessWidget {
           runSpacing: AppSpacing.md,
           children: [
             for (var seed = 0; seed < _seedCount; seed++)
-              AppAvatar(
+              AppAvatar.seed(
                 seed: seed,
                 size: AppAvatarSize.large,
                 semanticLabel: 'Avatar $seed',
@@ -190,6 +210,111 @@ class _AvatarsDemo extends StatelessWidget {
     );
   }
 }
+
+class _BodiesDemo extends StatelessWidget {
+  const _BodiesDemo();
+
+  static const double _height = AppSpacing.xxl * 4;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.xl,
+      runSpacing: AppSpacing.md,
+      children: [
+        for (final (pose, seed) in const [
+          (AvatarPose.stand, 3),
+          (AvatarPose.wave, 8),
+          (AvatarPose.walk, 11),
+        ])
+          AppAvatarBody(
+            config: AvatarConfig.fromSeed(seed),
+            size: _height,
+            pose: pose,
+            semanticLabel: '${pose.name} pose',
+          ),
+      ],
+    );
+  }
+}
+
+/// 50 ringed avatars in a lazy list, to check scrolling stays smooth.
+class _AvatarListDemo extends StatelessWidget {
+  const _AvatarListDemo();
+
+  static const int _count = 50;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height:
+          AppSpacing.avatarLg + (AppSpacing.ringWidth + AppSpacing.ringGap) * 2,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _count,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (_, index) => AvatarRing(
+          child: AppAvatar.seed(seed: index, size: AppAvatarSize.large),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditorDemo extends StatefulWidget {
+  const _EditorDemo();
+
+  @override
+  State<_EditorDemo> createState() => _EditorDemoState();
+}
+
+class _EditorDemoState extends State<_EditorDemo> {
+  AvatarConfig _config = AvatarConfig.fromSeed(5);
+
+  Future<void> _edit() async {
+    final saved = await showAvatarEditor(context, initial: _config);
+    if (saved == null || !mounted) return;
+    setState(() => _config = saved);
+    showAppSnack(context, 'Avatar saved');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        AvatarRing(
+          child: AppAvatar(config: _config, size: AppAvatarSize.large),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: AppButton(
+            label: 'Edit avatar',
+            icon: Icons.edit_rounded,
+            onPressed: _edit,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Preview-only stand-in for Supabase: pretends to save after a short wait.
+class _PreviewProfileRepository implements ProfileRepository {
+  const _PreviewProfileRepository();
+
+  static const Duration _fakeDelay = Duration(milliseconds: 700);
+
+  @override
+  Future<void> updateAvatar(AvatarConfig config) =>
+      Future<void>.delayed(_fakeDelay);
+}
+
+/// Overrides main.dart applies when it opens the preview.
+final List<Override> widgetPreviewOverrides = [
+  profileRepositoryProvider.overrideWithValue(
+    const _PreviewProfileRepository(),
+  ),
+];
 
 class _TextFieldsDemo extends StatelessWidget {
   const _TextFieldsDemo();
@@ -221,7 +346,7 @@ class _CardDemo extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          const AppAvatar(seed: 3, size: AppAvatarSize.large),
+          const AppAvatar.seed(seed: 3, size: AppAvatarSize.large),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
