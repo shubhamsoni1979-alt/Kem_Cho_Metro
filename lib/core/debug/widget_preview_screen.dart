@@ -1,5 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/settings/providers/theme_mode_provider.dart';
+import '../../features/settings/widgets/theme_toggle_button.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_avatar.dart';
@@ -13,15 +16,17 @@ import '../widgets/loading_view.dart';
 
 /// Debug-only app that shows every shared widget, to check spacing and sizes.
 /// Started from main.dart with --dart-define=WIDGET_PREVIEW=true.
-class WidgetPreviewApp extends StatelessWidget {
+class WidgetPreviewApp extends ConsumerWidget {
   const WidgetPreviewApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Widget preview',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ref.watch(themeModeProvider),
       home: const WidgetPreviewScreen(),
     );
   }
@@ -61,7 +66,10 @@ class WidgetPreviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Widget preview')),
+      appBar: AppBar(
+        title: const Text('Widget preview'),
+        actions: const [ThemeToggleButton()],
+      ),
       body: SafeArea(
         child: ListView.separated(
           padding: const EdgeInsets.all(AppSpacing.screenHorizontal),

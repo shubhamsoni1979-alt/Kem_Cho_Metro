@@ -71,9 +71,9 @@ class AvatarTraits {
 
     return AvatarTraits(
       background:
-          AppColors.avatarBackgrounds[next(AppColors.avatarBackgrounds.length)],
-      skin: AppColors.avatarSkinTones[next(AppColors.avatarSkinTones.length)],
-      hairColor: AppColors.avatarHair[next(AppColors.avatarHair.length)],
+          AvatarPalette.backgrounds[next(AvatarPalette.backgrounds.length)],
+      skin: AvatarPalette.skinTones[next(AvatarPalette.skinTones.length)],
+      hairColor: AvatarPalette.hair[next(AvatarPalette.hair.length)],
       hairStyle: next(hairStyles),
       eyeStyle: next(eyeStyles),
       smileWidth: next(smileWidths),
@@ -170,7 +170,7 @@ class _AvatarPainter extends CustomPainter {
 
   void _drawEyes(Canvas canvas, double d) {
     final ink = Paint()
-      ..color = AppColors.ink
+      ..color = AvatarPalette.outline
       ..strokeCap = StrokeCap.round
       ..strokeWidth = d * _strokeWidth;
     for (final side in const [-1, 1]) {
@@ -212,7 +212,7 @@ class _AvatarPainter extends CustomPainter {
       math.pi,
       false,
       Paint()
-        ..color = AppColors.ink
+        ..color = AvatarPalette.outline
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = d * _strokeWidth,

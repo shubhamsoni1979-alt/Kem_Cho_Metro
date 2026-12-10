@@ -21,6 +21,7 @@ class StartupErrorApp extends StatelessWidget {
       title: 'Kem Cho Metro',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       home: Scaffold(
         body: SafeArea(
           child: ErrorView(title: title, message: message),

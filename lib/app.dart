@@ -7,17 +7,19 @@ import 'core/widgets/loading_view.dart';
 import 'features/auth/providers/auth_providers.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/home/screens/home_screen.dart';
+import 'features/settings/providers/theme_mode_provider.dart';
 
-class KemChoMetroApp extends StatelessWidget {
+class KemChoMetroApp extends ConsumerWidget {
   const KemChoMetroApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Kem Cho Metro',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      themeMode: ThemeMode.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ref.watch(themeModeProvider),
       home: const AuthGate(),
     );
   }

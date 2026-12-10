@@ -1,10 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kem_cho_metro/core/debug/widget_preview_screen.dart';
 import 'package:kem_cho_metro/core/theme/app_theme.dart';
 import 'package:kem_cho_metro/core/widgets/app_avatar.dart';
 import 'package:kem_cho_metro/core/widgets/app_button.dart';
 import 'package:kem_cho_metro/core/widgets/app_text_field.dart';
+import 'package:kem_cho_metro/data/local_storage.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   theme: AppTheme.light,
@@ -12,27 +15,36 @@ Widget _wrap(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('Preview has no overflow at 360x640 and 1.3x text', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  for (final mode in ['light', 'dark']) {
+    testWidgets('Preview ($mode) has no overflow at 360x640 and 1.3x text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(const WidgetPreviewApp());
-    // Scroll to the end so every section gets built and laid out.
-    final position = tester
-        .state<ScrollableState>(find.byType(Scrollable).first)
-        .position;
-    while (position.pixels < position.maxScrollExtent) {
-      position.jumpTo(position.pixels + 300);
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-    }
-    expect(find.text('Error'), findsOneWidget);
-  });
+      SharedPreferences.setMockInitialValues({'theme_mode': mode});
+      final prefs = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          child: const WidgetPreviewApp(),
+        ),
+      );
+      // Scroll to the end so every section gets built and laid out.
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      while (position.pixels < position.maxScrollExtent) {
+        position.jumpTo(position.pixels + 300);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.text('Error'), findsOneWidget);
+    });
+  }
 
   test('Same seed gives the same avatar, different seeds vary', () {
     expect(AvatarTraits.fromSeed(42), AvatarTraits.fromSeed(42));
