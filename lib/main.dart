@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'core/debug/widget_preview_screen.dart';
 import 'core/widgets/error_view.dart';
 import 'core/widgets/startup_error_app.dart';
 import 'data/supabase_client.dart';
@@ -15,6 +16,11 @@ void main() {
   runZonedGuarded<Future<void>>(() async {
     WidgetsFlutterBinding.ensureInitialized();
     _installErrorHandlers();
+
+    if (kDebugMode && Env.widgetPreview) {
+      runApp(const WidgetPreviewApp());
+      return;
+    }
 
     if (!Env.isConfigured) {
       runApp(
