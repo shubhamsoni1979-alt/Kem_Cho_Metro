@@ -9,6 +9,7 @@ analyzer:
     - "**/*.freezed.dart"
     - build/**
     - android/**
+    - web/**
 
 linter:
   rules:
