@@ -1,15 +1,24 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_view.dart';
 import '../../auth/screens/profile_screen.dart';
 import '../../settings/widgets/theme_toggle_button.dart';
+import '../providers/timetable_providers.dart';
+import '../widgets/greeting_card.dart';
+import '../widgets/station_tile.dart';
 
-/// Placeholder until the home module replaces it.
-class HomeScreen extends StatelessWidget {
+/// Greeting with the next trains, then the 18 stations of the line.
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Rebuilds only when the timetable finishes loading, never on the timer.
+    final timetable = ref.watch(timetableProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Kem Cho Metro'),
@@ -24,11 +33,43 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const SafeArea(
-        child: EmptyState(
-          icon: Icons.directions_subway_rounded,
-          title: "You're in!",
-          message: 'Your ride feed will show up here.',
+      body: SafeArea(
+        child: timetable.when(
+          loading: () => const LoadingView(message: 'Loading the line...'),
+          error: (_, _) => ErrorView(
+            title: "Couldn't load the timetable",
+            message: 'Please try again.',
+            onRetry: () => ref.invalidate(timetableProvider),
+          ),
+          data: (t) {
+            if (t.stations.isEmpty) {
+              return const EmptyState(
+                icon: Icons.train_rounded,
+                title: 'No stations yet',
+                message: 'The station list is empty.',
+              );
+            }
+            final count = t.stations.length;
+            return ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
+              itemCount: count + 1,
+              itemBuilder: (_, i) {
+                if (i == 0) {
+                  return const Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: GreetingCard(),
+                  );
+                }
+                final index = i - 1;
+                return StationTile(
+                  key: ValueKey(t.stations[index].id),
+                  station: t.stations[index],
+                  index: index,
+                  count: count,
+                );
+              },
+            );
+          },
         ),
       ),
     );

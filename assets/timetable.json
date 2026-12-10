@@ -1,25 +1,119 @@
 {
-  "version": 1,
+  "_note": "Times are 24-hour local time. lat/lng 0.0 are PLACEHOLDERS: fill each from Google Maps (right-click the station > copy coordinates).",
+  "version": 2,
   "line": "East-West",
+  "firstTrain": "06:20",
+  "lastTrain": "22:00",
+  "headwayMin": 10,
+  "runMinutesBetweenStations": 2,
   "stations": [
-    { "id": 1, "name": "Thaltej Gam" },
-    { "id": 2, "name": "Thaltej" },
-    { "id": 3, "name": "Doordarshan Kendra" },
-    { "id": 4, "name": "Gurukul Road" },
-    { "id": 5, "name": "Gujarat University" },
-    { "id": 6, "name": "Commerce Six Roads" },
-    { "id": 7, "name": "SP Stadium" },
-    { "id": 8, "name": "Old High Court" },
-    { "id": 9, "name": "Shahpur" },
-    { "id": 10, "name": "Gheekanta" },
-    { "id": 11, "name": "Kalupur Railway Station" },
-    { "id": 12, "name": "Kankaria East" },
-    { "id": 13, "name": "Apparel Park" },
-    { "id": 14, "name": "Amraiwadi" },
-    { "id": 15, "name": "Rabari Colony" },
-    { "id": 16, "name": "Vastral" },
-    { "id": 17, "name": "Nirant Cross Road" },
-    { "id": 18, "name": "Vastral Gam" }
-  ],
-  "trips": []
+    {
+      "id": 1,
+      "name": "Thaltej Gam",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Thaltej",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Doordarshan Kendra",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Gurukul Road",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Gujarat University",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Commerce Six Roads",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 7,
+      "name": "SP Stadium",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Old High Court",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Shahpur",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Gheekanta",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Kalupur Railway Station",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Kankaria East",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Apparel Park",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Amraiwadi",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Rabari Colony",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Vastral",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Nirant Cross Road",
+      "lat": 0.0,
+      "lng": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Vastral Gam",
+      "lat": 0.0,
+      "lng": 0.0
+    }
+  ]
 }
