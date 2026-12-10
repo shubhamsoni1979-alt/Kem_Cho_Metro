@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kem_cho_metro/core/models/avatar_config.dart';
 import 'package:kem_cho_metro/core/theme/app_theme.dart';
+import 'package:kem_cho_metro/core/utils/app_failure.dart';
 import 'package:kem_cho_metro/core/widgets/app_avatar.dart';
 import 'package:kem_cho_metro/core/widgets/app_avatar_body.dart';
 import 'package:kem_cho_metro/core/widgets/avatar_ring.dart';
+import 'package:kem_cho_metro/features/auth/data/profile.dart';
 import 'package:kem_cho_metro/features/auth/data/profile_repository.dart';
-import 'package:kem_cho_metro/features/auth/providers/avatar_providers.dart';
+import 'package:kem_cho_metro/features/auth/providers/profile_providers.dart';
 import 'package:kem_cho_metro/features/auth/widgets/avatar_editor_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +17,13 @@ class _FakeRepo implements ProfileRepository {
 
   final bool fail;
   AvatarConfig? saved;
+
+  @override
+  Future<Profile> fetchMyProfile() async =>
+      const Profile(id: 'me', name: 'rider', avatarSeed: 0);
+
+  @override
+  Future<void> updateName(String name) async {}
 
   @override
   Future<void> updateAvatar(AvatarConfig config) async {
@@ -143,7 +152,7 @@ void main() {
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.textContaining("Couldn't save your avatar"), findsOneWidget);
+    expect(find.text(AppFailure.unknown.message), findsOneWidget);
     expect(find.textContaining('offline'), findsNothing);
   });
 }

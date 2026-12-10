@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/empty_state.dart';
+import '../../auth/screens/profile_screen.dart';
 import '../../settings/widgets/theme_toggle_button.dart';
 
 /// Placeholder until the home module replaces it.
@@ -12,7 +13,16 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Kem Cho Metro'),
-        actions: const [ThemeToggleButton()],
+        actions: [
+          const ThemeToggleButton(),
+          IconButton(
+            tooltip: 'Profile',
+            icon: const Icon(Icons.person_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+            ),
+          ),
+        ],
       ),
       body: const SafeArea(
         child: EmptyState(

@@ -2,8 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/data/profile.dart';
 import '../../features/auth/data/profile_repository.dart';
-import '../../features/auth/providers/avatar_providers.dart';
+import '../../features/auth/providers/profile_providers.dart';
 import '../../features/auth/widgets/avatar_editor_sheet.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
 import '../../features/settings/widgets/theme_toggle_button.dart';
@@ -307,6 +308,13 @@ class _PreviewProfileRepository implements ProfileRepository {
   @override
   Future<void> updateAvatar(AvatarConfig config) =>
       Future<void>.delayed(_fakeDelay);
+
+  @override
+  Future<void> updateName(String name) => Future<void>.delayed(_fakeDelay);
+
+  @override
+  Future<Profile> fetchMyProfile() async =>
+      const Profile(id: 'preview', name: 'preview_rider', avatarSeed: 5);
 }
 
 /// Overrides main.dart applies when it opens the preview.

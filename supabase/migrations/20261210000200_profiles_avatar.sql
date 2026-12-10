@@ -1,6 +1,8 @@
 -- M1b: avatar config on profiles.
--- Run in Supabase SQL Editor AFTER the M2 migration has created public.profiles.
--- avatar_seed keeps working: the app falls back to it when avatar is missing.
+-- Run in Supabase SQL Editor AFTER 20261210000100_profiles.sql.
+-- avatar starts empty (null), which means "draw from avatar_seed"; it is
+-- filled when the rider saves in the avatar editor. The app's default
+-- config ({"skin":0,...}) is AvatarConfig() and is used if both are missing.
 
 -- True when `a` is {"skin":0-3,"hair_style":0-2,"hair_color":0-3,
 -- "outfit":0-4,"mood":0-2,"background":0-4} with whole numbers and no extra keys.
@@ -28,12 +30,15 @@ as $$
 $$;
 
 alter table public.profiles
-  add column if not exists avatar jsonb not null
-    default '{"skin":0,"hair_style":0,"hair_color":0,"outfit":0,"mood":0,"background":0}'::jsonb;
+  add column if not exists avatar jsonb;
 
 alter table public.profiles
   drop constraint if exists profiles_avatar_valid;
 alter table public.profiles
-  add constraint profiles_avatar_valid check (public.is_valid_avatar(avatar));
+  add constraint profiles_avatar_valid
+  check (avatar is null or public.is_valid_avatar(avatar));
 
--- Existing RLS on profiles already limits updates to the owner's own row.
+-- Riders can read everyone's avatar and change only their own (the update
+-- policy from 20261210000100 already limits rows to the owner).
+grant select (avatar) on public.profiles to authenticated;
+grant update (avatar) on public.profiles to authenticated;
