@@ -4,6 +4,9 @@ import 'package:kem_cho_metro/core/models/avatar_config.dart';
 import 'package:kem_cho_metro/features/auth/data/auth_repository.dart';
 import 'package:kem_cho_metro/features/auth/data/profile.dart';
 import 'package:kem_cho_metro/features/auth/data/profile_repository.dart';
+import 'package:kem_cho_metro/features/checkin/data/checkin_repository.dart';
+import 'package:kem_cho_metro/features/checkin/data/checkin_snapshot.dart';
+import 'package:kem_cho_metro/features/friends/data/friend_repository.dart';
 
 /// In-memory auth for tests. Set [signInError] / [signUpOutcome] to steer it.
 class FakeAuthRepository implements AuthRepository {
@@ -88,4 +91,48 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<void> updateAvatar(AvatarConfig config) async {}
+}
+
+/// Check-ins in memory. Set [snapshot] / [fetchError] to steer it.
+class FakeCheckinRepository implements CheckinRepository {
+  CheckinSnapshot snapshot = CheckinSnapshot.empty;
+  Object? fetchError;
+  Object? checkInError;
+  int fetches = 0;
+  final List<int> checkIns = [];
+
+  @override
+  Future<CheckinSnapshot> fetch() async {
+    fetches++;
+    final error = fetchError;
+    if (error != null) throw error;
+    return snapshot;
+  }
+
+  @override
+  Future<void> checkIn(int stationId) async {
+    final error = checkInError;
+    if (error != null) throw error;
+    checkIns.add(stationId);
+    snapshot = CheckinSnapshot(
+      countsByStationId: {
+        ...snapshot.countsByStationId,
+        stationId: (snapshot.countsByStationId[stationId] ?? 0) + 1,
+      },
+      myStationId: stationId,
+      ridersHere: snapshot.ridersHere,
+    );
+  }
+}
+
+class FakeFriendRepository implements FriendRepository {
+  final List<String> sent = [];
+  Object? error;
+
+  @override
+  Future<void> sendRequest(String userId) async {
+    final e = error;
+    if (e != null) throw e;
+    sent.add(userId);
+  }
 }

@@ -8,6 +8,11 @@ import '../../features/auth/data/profile_repository.dart';
 import '../../features/auth/providers/auth_providers.dart';
 import '../../features/auth/providers/profile_providers.dart';
 import '../../features/auth/widgets/avatar_editor_sheet.dart';
+import '../../features/checkin/data/checkin_repository.dart';
+import '../../features/checkin/data/checkin_snapshot.dart';
+import '../../features/checkin/providers/checkin_providers.dart';
+import '../../features/friends/data/friend_repository.dart';
+import '../../features/friends/providers/friend_request_providers.dart';
 import '../../features/home/data/map_presence.dart';
 import '../../features/home/providers/map_providers.dart';
 import '../../features/home/screens/home_screen.dart';
@@ -374,17 +379,50 @@ final List<Override> widgetPreviewOverrides = [
     const _PreviewProfileRepository(),
   ),
   mapPresenceProvider.overrideWithValue(AsyncData(_previewPresence)),
+  checkinRepositoryProvider.overrideWithValue(
+    const _PreviewCheckinRepository(),
+  ),
+  friendRepositoryProvider.overrideWithValue(const _PreviewFriendRepository()),
 ];
+
+/// Pretends to save; the preview's map uses [_previewPresence].
+class _PreviewCheckinRepository implements CheckinRepository {
+  const _PreviewCheckinRepository();
+
+  @override
+  Future<CheckinSnapshot> fetch() async => CheckinSnapshot.empty;
+
+  @override
+  Future<void> checkIn(int stationId) =>
+      Future<void>.delayed(const Duration(milliseconds: 700));
+}
+
+class _PreviewFriendRepository implements FriendRepository {
+  const _PreviewFriendRepository();
+
+  @override
+  Future<void> sendRequest(String userId) =>
+      Future<void>.delayed(const Duration(milliseconds: 700));
+}
 
 MapRider _previewRider(String name, int seed) =>
     MapRider(id: name, name: name, avatar: AvatarConfig.fromSeed(seed));
 
 /// Sample riders so the map's glows, friends and group can be seen.
 final MapPresence _previewPresence = MapPresence(
-  countsByStation: const {0: 3, 4: 2, 8: 1, 10: 6, 15: 4},
+  countsByStation: const {0: 4, 4: 2, 8: 1, 10: 6, 15: 4},
   me: _previewRider('preview_rider', 5),
   myStation: 0,
-  ridersHere: [_previewRider('asha', 1), _previewRider('vivek', 2)],
+  ridersHere: [
+    _previewRider('asha', 1),
+    _previewRider('vivek', 2),
+    MapRider(
+      id: 'dev',
+      name: 'dev',
+      avatar: AvatarConfig.fromSeed(9),
+      friendStatus: FriendStatus.friends,
+    ),
+  ],
   friends: [
     FriendOnMap(rider: _previewRider('mehul', 3), station: 8),
     FriendOnMap(rider: _previewRider('kinjal', 7), station: 15),

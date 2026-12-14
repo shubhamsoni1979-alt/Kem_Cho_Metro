@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kem_cho_metro/core/theme/app_theme.dart';
 import 'package:kem_cho_metro/data/local_storage.dart';
 import 'package:kem_cho_metro/features/auth/providers/profile_providers.dart';
+import 'package:kem_cho_metro/features/checkin/providers/checkin_providers.dart';
 import 'package:kem_cho_metro/features/home/data/timetable.dart';
 import 'package:kem_cho_metro/features/home/providers/timetable_providers.dart';
 import 'package:kem_cho_metro/features/home/screens/home_screen.dart';
@@ -71,6 +72,7 @@ void main() {
         timetableProvider.overrideWith((ref) => timetable),
         sharedPreferencesProvider.overrideWithValue(prefs),
         profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+        checkinRepositoryProvider.overrideWithValue(FakeCheckinRepository()),
       ],
       child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
     );

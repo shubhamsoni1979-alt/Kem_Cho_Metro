@@ -2,24 +2,48 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/models/avatar_config.dart';
 
+/// Where a friend request between me and another rider stands.
+enum FriendStatus {
+  none,
+
+  /// I sent a request and they haven't answered.
+  requested,
+
+  /// They sent me a request.
+  incoming,
+  friends;
+
+  static FriendStatus fromName(Object? name) => FriendStatus.values.firstWhere(
+    (s) => s.name == name,
+    orElse: () => FriendStatus.none,
+  );
+}
+
 /// A rider shown on the map or in "Who's here".
 @immutable
 class MapRider {
-  const MapRider({required this.id, required this.name, required this.avatar});
+  const MapRider({
+    required this.id,
+    required this.name,
+    required this.avatar,
+    this.friendStatus = FriendStatus.none,
+  });
 
   final String id;
   final String name;
   final AvatarConfig avatar;
+  final FriendStatus friendStatus;
 
   @override
   bool operator ==(Object other) =>
       other is MapRider &&
       other.id == id &&
       other.name == name &&
-      other.avatar == avatar;
+      other.avatar == avatar &&
+      other.friendStatus == friendStatus;
 
   @override
-  int get hashCode => Object.hash(id, name, avatar);
+  int get hashCode => Object.hash(id, name, avatar, friendStatus);
 }
 
 /// A friend who shares their station (Ghost mode off).

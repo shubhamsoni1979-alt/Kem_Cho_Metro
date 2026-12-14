@@ -46,6 +46,7 @@ abstract final class AppSpacing {
   static const double mapDot = 16;
   static const double mapDotSelected = 20;
   static const double mapDotBorder = 3;
+  static const double mapBadge = 18;
   static const double mapGlow = 120;
   static const double mapRoadThick = 10;
   static const double mapRoadThin = 3;
