@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/avatar_config.dart';
 import 'avatar/avatar_painters.dart';
 
-export 'avatar/avatar_painters.dart' show AvatarPose;
+export 'avatar/avatar_painters.dart' show AvatarPose, avatarBodyAspect;
 
 /// Full-body avatar with a soft ground shadow, for the map and the editor.
 /// [size] is the height; the width follows the body's proportions.

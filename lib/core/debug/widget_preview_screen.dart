@@ -8,6 +8,8 @@ import '../../features/auth/data/profile_repository.dart';
 import '../../features/auth/providers/auth_providers.dart';
 import '../../features/auth/providers/profile_providers.dart';
 import '../../features/auth/widgets/avatar_editor_sheet.dart';
+import '../../features/home/data/map_presence.dart';
+import '../../features/home/providers/map_providers.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
 import '../../features/settings/widgets/theme_toggle_button.dart';
@@ -371,7 +373,23 @@ final List<Override> widgetPreviewOverrides = [
   profileRepositoryProvider.overrideWithValue(
     const _PreviewProfileRepository(),
   ),
+  mapPresenceProvider.overrideWithValue(AsyncData(_previewPresence)),
 ];
+
+MapRider _previewRider(String name, int seed) =>
+    MapRider(id: name, name: name, avatar: AvatarConfig.fromSeed(seed));
+
+/// Sample riders so the map's glows, friends and group can be seen.
+final MapPresence _previewPresence = MapPresence(
+  countsByStation: const {0: 3, 4: 2, 8: 1, 10: 6, 15: 4},
+  me: _previewRider('preview_rider', 5),
+  myStation: 0,
+  ridersHere: [_previewRider('asha', 1), _previewRider('vivek', 2)],
+  friends: [
+    FriendOnMap(rider: _previewRider('mehul', 3), station: 8),
+    FriendOnMap(rider: _previewRider('kinjal', 7), station: 15),
+  ],
+);
 
 class _TextFieldsDemo extends StatelessWidget {
   const _TextFieldsDemo();

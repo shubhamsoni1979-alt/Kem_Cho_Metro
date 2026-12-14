@@ -9,6 +9,8 @@ import '../../auth/screens/profile_screen.dart';
 import '../../settings/widgets/theme_toggle_button.dart';
 import '../providers/timetable_providers.dart';
 import '../widgets/greeting_card.dart';
+import '../widgets/map/map_view.dart';
+import '../widgets/station_info_card.dart';
 import '../widgets/station_tile.dart';
 
 /// Greeting with the next trains, then the 18 stations of the line.
@@ -50,17 +52,26 @@ class HomeScreen extends ConsumerWidget {
               );
             }
             final count = t.stations.length;
+            // Header rows before the station tiles.
+            final header = <Widget>[
+              const GreetingCard(),
+              const SizedBox(height: AppSpacing.md),
+              MapView(stations: t.stations),
+              const SizedBox(height: AppSpacing.cardGap),
+              const StationInfoCard(),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'All stations',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ];
             return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
-              itemCount: count + 1,
+              itemCount: header.length + count,
               itemBuilder: (_, i) {
-                if (i == 0) {
-                  return const Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: GreetingCard(),
-                  );
-                }
-                final index = i - 1;
+                if (i < header.length) return header[i];
+                final index = i - header.length;
                 return StationTile(
                   key: ValueKey(t.stations[index].id),
                   station: t.stations[index],
