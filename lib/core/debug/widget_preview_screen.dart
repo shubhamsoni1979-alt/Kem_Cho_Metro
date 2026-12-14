@@ -15,6 +15,9 @@ import '../../features/checkin/data/checkin_snapshot.dart';
 import '../../features/checkin/providers/checkin_providers.dart';
 import '../../features/dm/data/dm_repository.dart';
 import '../../features/dm/providers/dm_providers.dart';
+import '../../features/engagement/data/engagement.dart';
+import '../../features/engagement/data/engagement_repository.dart';
+import '../../features/engagement/providers/engagement_providers.dart';
 import '../../features/friends/data/friend_entry.dart';
 import '../../features/game/providers/game_providers.dart';
 import '../../features/friends/data/friend_repository.dart';
@@ -37,6 +40,7 @@ import '../models/avatar_config.dart';
 import 'fake_game_server.dart';
 import '../theme/app_spacing.dart';
 import '../utils/app_failure.dart';
+import '../utils/ist_date.dart';
 import '../utils/uuid.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_avatar.dart';
@@ -406,6 +410,9 @@ final List<Override> widgetPreviewOverrides = [
   ),
   friendRepositoryProvider.overrideWith((ref) => _PreviewFriendRepository()),
   dmRepositoryProvider.overrideWith((ref) => _PreviewDmRepository()),
+  engagementRepositoryProvider.overrideWithValue(
+    const _PreviewEngagementRepository(),
+  ),
   // The opponent joins after a moment and plays the first empty square.
   gameRepositoryProvider.overrideWith(
     (ref) => FakeGameServer(
@@ -545,6 +552,27 @@ class _PreviewCheckinRepository implements CheckinRepository {
   @override
   Future<void> checkIn(int stationId) =>
       Future<void>.delayed(const Duration(milliseconds: 700));
+}
+
+/// A 3-day streak, five stamps and one quest done.
+class _PreviewEngagementRepository implements EngagementRepository {
+  const _PreviewEngagementRepository();
+
+  @override
+  Future<UserStats> fetchStats() async =>
+      UserStats(streak: 3, lastRideDate: IstDate.of(DateTime.now()), rides: 9);
+
+  @override
+  Future<Map<int, DateTime>> fetchStamps() async {
+    final now = DateTime.now();
+    return {
+      for (final (i, id) in const [1, 2, 6, 9, 14].indexed)
+        id: now.subtract(Duration(days: 12 - i * 2)),
+    };
+  }
+
+  @override
+  Future<DailyQuests> fetchQuests() async => const DailyQuests(saidHi: true);
 }
 
 /// Two friends, one request each way. Accept, decline, cancel and

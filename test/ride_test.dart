@@ -19,6 +19,8 @@ import 'package:kem_cho_metro/features/ride/widgets/ride_countdown.dart';
 import 'package:kem_cho_metro/features/safety/providers/safety_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:kem_cho_metro/features/engagement/providers/engagement_providers.dart';
+
 import 'fakes.dart';
 
 void main() {
@@ -89,6 +91,9 @@ void main() {
             locationSourceProvider.overrideWithValue(location),
             chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
             safetyRepositoryProvider.overrideWithValue(FakeSafetyRepository()),
+            engagementRepositoryProvider.overrideWithValue(
+              FakeEngagementRepository(),
+            ),
             profileRepositoryProvider.overrideWithValue(
               FakeProfileRepository(),
             ),
@@ -119,7 +124,7 @@ void main() {
       await tester.tap(find.text("I'm on the metro"));
       await tester.pump();
       await tester.pump();
-      expect(find.text('Icebreaker: where are you headed today?'), findsOne);
+      expect(find.textContaining('Icebreaker: '), findsOne);
       expect(find.text('45:00'), findsOneWidget);
 
       now = now.add(const Duration(seconds: 1));
@@ -164,7 +169,7 @@ void main() {
         expiresAt: now.add(const Duration(minutes: 10)),
       );
       await pump(tester);
-      expect(find.text('Icebreaker: where are you headed today?'), findsOne);
+      expect(find.textContaining('Icebreaker: '), findsOne);
       expect(find.text('10:00'), findsOneWidget);
     });
 

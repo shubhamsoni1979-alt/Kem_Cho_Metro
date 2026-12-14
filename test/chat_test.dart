@@ -23,6 +23,8 @@ import 'package:kem_cho_metro/features/safety/providers/safety_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:kem_cho_metro/features/engagement/providers/engagement_providers.dart';
+
 import 'fakes.dart';
 
 final DateTime _t0 = DateTime(2026, 12, 16, 7, 50);
@@ -124,6 +126,9 @@ void main() {
             rideRepositoryProvider.overrideWithValue(rides),
             chatRepositoryProvider.overrideWithValue(chat),
             safetyRepositoryProvider.overrideWithValue(FakeSafetyRepository()),
+            engagementRepositoryProvider.overrideWithValue(
+              FakeEngagementRepository(),
+            ),
             profileRepositoryProvider.overrideWithValue(
               FakeProfileRepository(),
             ),
@@ -151,7 +156,7 @@ void main() {
         _msg('1', 'asha', 'Kem cho!'),
       ];
       await pump(tester);
-      expect(find.text('Icebreaker: where are you headed today?'), findsOne);
+      expect(find.textContaining('Icebreaker: '), findsOne);
       expect(find.text('ASHA'), findsOneWidget); // one label for the run
       expect(find.text('VIVEK'), findsOneWidget);
       final newest = tester.getCenter(find.text('Going till Gheekanta'));

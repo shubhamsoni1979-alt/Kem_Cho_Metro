@@ -6,6 +6,7 @@ import '../../../core/utils/action_notifier.dart';
 import '../../../data/supabase_client.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../home/providers/timetable_providers.dart';
+import '../../engagement/providers/engagement_providers.dart';
 import '../data/location_source.dart';
 import '../data/ride_repository.dart';
 import '../data/ride_session.dart';
@@ -89,6 +90,8 @@ class StartRideController extends ActionNotifier {
     final opened = session;
     if (ok && opened != null) {
       ref.read(activeRideProvider.notifier).open(opened);
+      // The server just counted this ride (streak and stamp).
+      refreshEngagement(ref);
     }
     return ok;
   }
