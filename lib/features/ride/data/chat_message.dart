@@ -5,6 +5,48 @@ import '../../../core/models/avatar_config.dart';
 /// Where my own message is on its way to the server.
 enum SendStatus { sent, sending, failed }
 
+/// What a message holds.
+enum MessageKind {
+  text,
+
+  /// The sender's avatar, drawn big.
+  sticker,
+
+  /// A voice note. Shown only; recording comes later.
+  voice;
+
+  static MessageKind fromName(Object? name) => MessageKind.values.firstWhere(
+    (k) => k.name == name,
+    orElse: () => MessageKind.text,
+  );
+}
+
+/// Length and waveform of a voice note, from `meta`.
+@immutable
+class VoiceMeta {
+  const VoiceMeta({required this.duration, required this.bars});
+
+  /// Reads `{duration_ms: int, bars: [0..1, ...]}`; bad values fall back.
+  factory VoiceMeta.fromMap(Map<String, dynamic> meta) {
+    final ms = meta['duration_ms'];
+    final bars = meta['bars'];
+    return VoiceMeta(
+      duration: Duration(milliseconds: ms is num ? ms.toInt() : 0),
+      bars: bars is List
+          ? [
+              for (final b in bars)
+                if (b is num) b.toDouble().clamp(0, 1),
+            ]
+          : const [],
+    );
+  }
+
+  final Duration duration;
+
+  /// Bar heights from 0 to 1.
+  final List<double> bars;
+}
+
 /// One ride room message.
 @immutable
 class ChatMessage {
@@ -15,6 +57,8 @@ class ChatMessage {
     required this.avatar,
     required this.body,
     required this.createdAt,
+    this.kind = MessageKind.text,
+    this.meta = const {},
     this.status = SendStatus.sent,
   });
 
@@ -28,8 +72,12 @@ class ChatMessage {
       avatar: avatar is Map<String, dynamic>
           ? AvatarConfig.fromMap(avatar)
           : AvatarConfig.fromSeed(seed is int ? seed : 0),
-      body: map['body'] as String,
+      body: (map['body'] as String?) ?? '',
       createdAt: DateTime.parse(map['created_at'] as String).toLocal(),
+      kind: MessageKind.fromName(map['kind']),
+      meta: map['meta'] is Map<String, dynamic>
+          ? map['meta'] as Map<String, dynamic>
+          : const {},
     );
   }
 
@@ -42,6 +90,10 @@ class ChatMessage {
   final AvatarConfig avatar;
   final String body;
   final DateTime createdAt;
+  final MessageKind kind;
+
+  /// Extra data for some kinds (see [VoiceMeta]).
+  final Map<String, dynamic> meta;
   final SendStatus status;
 
   ChatMessage copyWith({SendStatus? status}) => ChatMessage(
@@ -51,6 +103,8 @@ class ChatMessage {
     avatar: avatar,
     body: body,
     createdAt: createdAt,
+    kind: kind,
+    meta: meta,
     status: status ?? this.status,
   );
 
@@ -63,6 +117,8 @@ class ChatMessage {
       other.avatar == avatar &&
       other.body == body &&
       other.createdAt == createdAt &&
+      other.kind == kind &&
+      mapEquals(other.meta, meta) &&
       other.status == status;
 
   @override

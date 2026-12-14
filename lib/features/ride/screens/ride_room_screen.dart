@@ -42,7 +42,16 @@ class _RideRoomScreenState extends ConsumerState<RideRoomScreen> {
     final open = ride.value != null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ride room'),
+        titleSpacing: 0,
+        title: Row(
+          children: [
+            Icon(Icons.train_rounded, color: context.colors.orange),
+            const SizedBox(width: AppSpacing.sm),
+            const Flexible(
+              child: Text('Ride room', overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
         actions: [
           if (open)
             const Padding(

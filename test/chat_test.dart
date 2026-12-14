@@ -8,6 +8,7 @@ import 'package:kem_cho_metro/core/models/avatar_config.dart';
 import 'package:kem_cho_metro/core/theme/app_theme.dart';
 import 'package:kem_cho_metro/core/utils/app_failure.dart';
 import 'package:kem_cho_metro/core/utils/uuid.dart';
+import 'package:kem_cho_metro/core/widgets/app_avatar.dart';
 import 'package:kem_cho_metro/features/auth/providers/profile_providers.dart';
 import 'package:kem_cho_metro/features/home/data/timetable.dart';
 import 'package:kem_cho_metro/features/home/providers/timetable_providers.dart';
@@ -17,7 +18,7 @@ import 'package:kem_cho_metro/features/ride/data/ride_session.dart';
 import 'package:kem_cho_metro/features/ride/providers/chat_providers.dart';
 import 'package:kem_cho_metro/features/ride/providers/ride_providers.dart';
 import 'package:kem_cho_metro/features/ride/screens/ride_room_screen.dart';
-import 'package:kem_cho_metro/features/ride/widgets/message_bubble.dart';
+import 'package:kem_cho_metro/features/ride/widgets/chat_message_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -69,6 +70,18 @@ void main() {
       expect(m.status, SendStatus.sent);
     });
 
+    test('kinds and voice meta read safely', () {
+      expect(MessageKind.fromName('sticker'), MessageKind.sticker);
+      expect(MessageKind.fromName('gif'), MessageKind.text);
+      final v = VoiceMeta.fromMap(const {
+        'duration_ms': 12000,
+        'bars': [0.2, 2, 'x', -1],
+      });
+      expect(v.duration, const Duration(seconds: 12));
+      expect(v.bars, [0.2, 1.0, 0.0]);
+      expect(VoiceMeta.fromMap(const {}).duration, Duration.zero);
+    });
+
     test('uuidV4 looks like a UUID and does not repeat', () {
       final pattern = RegExp(
         r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
@@ -94,7 +107,11 @@ void main() {
       chat = FakeChatRepository();
     });
 
-    Future<void> pump(WidgetTester tester, {Size? size}) async {
+    Future<void> pump(
+      WidgetTester tester, {
+      Size? size,
+      ThemeData? theme,
+    }) async {
       tester.view.physicalSize = size ?? const Size(412, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -110,7 +127,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: AppTheme.light,
+            theme: theme ?? AppTheme.light,
             home: const RideRoomScreen(),
           ),
         ),
@@ -123,10 +140,6 @@ void main() {
     Future<void> type(WidgetTester tester, String text) =>
         tester.enterText(find.byType(TextField), text);
 
-    IconButton sendButton(WidgetTester tester) => tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.send_rounded),
-    );
-
     testWidgets('shows messages, grouped by sender, newest at the bottom', (
       tester,
     ) async {
@@ -137,8 +150,8 @@ void main() {
       ];
       await pump(tester);
       expect(find.text('Icebreaker: where are you headed today?'), findsOne);
-      expect(find.text('asha'), findsOneWidget); // one name for the run
-      expect(find.text('vivek'), findsOneWidget);
+      expect(find.text('ASHA'), findsOneWidget); // one label for the run
+      expect(find.text('VIVEK'), findsOneWidget);
       final newest = tester.getCenter(find.text('Going till Gheekanta'));
       final oldest = tester.getCenter(find.text('Kem cho!'));
       expect(newest.dy, greaterThan(oldest.dy));
@@ -154,11 +167,13 @@ void main() {
     ) async {
       chat.gate = Completer<void>();
       await pump(tester);
-      expect(sendButton(tester).onPressed, isNull);
+      // Empty box: the mic shows instead of send.
+      expect(find.byTooltip('Send'), findsNothing);
+      expect(find.byTooltip('Voice note'), findsOneWidget);
 
       await type(tester, '  ');
       await tester.pump();
-      expect(sendButton(tester).onPressed, isNull);
+      expect(find.byTooltip('Send'), findsNothing);
 
       await type(tester, 'Kem cho, all!');
       await tester.pump();
@@ -261,10 +276,10 @@ void main() {
       ];
       await pump(tester);
       expect(
-        find.byType(MessageBubble).evaluate().length,
+        find.byType(ChatMessageRow).evaluate().length,
         lessThan(chat.messages.length),
       );
-      await tester.fling(find.byType(ListView), const Offset(0, 2000), 3000);
+      await tester.fling(find.byType(CustomScrollView), const Offset(0, 2000), 3000);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
@@ -278,6 +293,117 @@ void main() {
       ];
       await pump(tester, size: const Size(360, 640));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('labels: ME for mine, uppercase names for others', (
+      tester,
+    ) async {
+      chat.messages = [
+        _msg('2', 'me', 'Same here', minute: 1),
+        _msg('1', 'asha', 'Kem cho!'),
+      ];
+      await pump(tester);
+      expect(find.text('ME'), findsOneWidget);
+      expect(find.text('ASHA'), findsOneWidget);
+    });
+
+    testWidgets('sticker button sends my avatar for everyone', (tester) async {
+      await pump(tester);
+      await tester.tap(find.byTooltip('Send my avatar sticker'));
+      await tester.pump();
+      await tester.pump();
+      expect(chat.sent, ['[sticker]']);
+      expect(find.bySemanticsLabel('You: sent a sticker'), findsOneWidget);
+      final sticker = tester.widget<AppAvatar>(
+        find.descendant(
+          of: find.byType(ChatMessageRow),
+          matching: find.byType(AppAvatar),
+        ),
+      );
+      expect(sticker.size, AppAvatarSize.sticker);
+    });
+
+    testWidgets('voice notes show a row; play says coming soon', (
+      tester,
+    ) async {
+      chat.messages = [
+        ChatMessage(
+          id: 'v',
+          userId: 'asha',
+          senderName: 'asha',
+          avatar: AvatarConfig.fromSeed(1),
+          body: '',
+          kind: MessageKind.voice,
+          meta: const {
+            'duration_ms': 12000,
+            'bars': [0.2, 0.8, 0.5],
+          },
+          createdAt: _t0,
+        ),
+      ];
+      await pump(tester);
+      expect(find.text('1x'), findsOneWidget);
+      expect(find.text('00:12'), findsOneWidget);
+      await tester.tap(find.byTooltip('Play'));
+      await tester.pump();
+      expect(find.text('Playing voice notes is coming soon.'), findsOneWidget);
+    });
+
+    testWidgets('camera, mic and plus are placeholders', (tester) async {
+      await pump(tester);
+      await tester.tap(find.byTooltip('Camera'));
+      await tester.pump();
+      expect(find.text('Camera is coming soon.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Voice note'));
+      await tester.pump();
+      expect(find.text('Voice notes is coming soon.'), findsOneWidget);
+      expect(chat.sent, isEmpty);
+    });
+
+    testWidgets('scrolled up: new messages keep my place and show a button', (
+      tester,
+    ) async {
+      chat.messages = [
+        for (var i = 59; i >= 0; i--)
+          _msg('$i', i.isEven ? 'asha' : 'vivek', 'message $i', minute: i),
+      ];
+      await pump(tester);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+      await tester.pumpAndSettle();
+      final reading = find.text('message 45');
+      expect(reading, findsOneWidget);
+      final before = tester.getTopLeft(reading);
+
+      chat.receive(_msg('new', 'asha', 'brand new', minute: 70));
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getTopLeft(reading), before);
+      expect(find.text('1 new message'), findsOneWidget);
+
+      await tester.tap(find.text('1 new message'));
+      await tester.pumpAndSettle();
+      expect(find.text('brand new'), findsOneWidget);
+      expect(find.text('1 new message'), findsNothing);
+    });
+
+    testWidgets('at the bottom: new messages just appear', (tester) async {
+      chat.messages = [_msg('1', 'asha', 'Kem cho!')];
+      await pump(tester);
+      chat.receive(_msg('2', 'vivek', 'Hello', minute: 1));
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.text('Hello'), findsOneWidget);
+      expect(find.textContaining('new message'), findsNothing);
+    });
+
+    testWidgets('dark mode renders the chat without errors', (tester) async {
+      chat.messages = [
+        _msg('2', 'me', 'Same here', minute: 1),
+        _msg('1', 'asha', 'Kem cho!'),
+      ];
+      await pump(tester, theme: AppTheme.dark);
+      expect(tester.takeException(), isNull);
+      expect(find.text('ME'), findsOneWidget);
     });
   });
 }

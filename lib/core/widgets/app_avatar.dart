@@ -7,7 +7,8 @@ import 'avatar/avatar_painters.dart';
 enum AppAvatarSize {
   small(AppSpacing.avatarSm),
   medium(AppSpacing.avatarMd),
-  large(AppSpacing.avatarLg);
+  large(AppSpacing.avatarLg),
+  sticker(AppSpacing.avatarSticker);
 
   const AppAvatarSize(this.dimension);
   final double dimension;

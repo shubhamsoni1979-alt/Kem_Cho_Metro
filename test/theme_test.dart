@@ -40,6 +40,11 @@ void main() {
         expect(_contrast(c.muted, c.card), greaterThanOrEqualTo(4.5));
         expect(_contrast(c.onOrange, c.orange), greaterThanOrEqualTo(4.5));
         expect(_contrast(c.error, c.background), greaterThanOrEqualTo(4.5));
+        expect(
+          _contrast(c.orangeText, c.background),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(_contrast(c.skyText, c.background), greaterThanOrEqualTo(4.5));
         expect(_contrast(c.onError, c.error), greaterThanOrEqualTo(4.5));
         // Snack bar: background-coloured text on a text-coloured bar.
         expect(_contrast(c.background, c.text), greaterThanOrEqualTo(4.5));

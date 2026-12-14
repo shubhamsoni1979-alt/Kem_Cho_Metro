@@ -200,11 +200,15 @@ class FakeChatRepository implements ChatRepository {
   }
 
   @override
-  Future<void> send({required String id, required String body}) async {
+  Future<void> send({
+    required String id,
+    required MessageKind kind,
+    String body = '',
+  }) async {
     await gate?.future;
     final error = sendError;
     if (error != null) throw error;
-    sent.add(body);
+    sent.add(kind == MessageKind.text ? body : '[${kind.name}]');
     messages = [
       ChatMessage(
         id: id,
@@ -212,6 +216,7 @@ class FakeChatRepository implements ChatRepository {
         senderName: 'rider_1',
         avatar: AvatarConfig.fromSeed(4),
         body: body,
+        kind: kind,
         createdAt: DateTime(2026, 12, 16, 8, 0),
       ),
       ...messages,

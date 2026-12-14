@@ -417,6 +417,28 @@ class _PreviewChatRepository implements ChatRepository {
       sample('v', 'vivek', 2, 'Going till Gheekanta'),
       sample('preview', 'preview_rider', 5, 'Same, till Kalupur!'),
       sample('v', 'vivek', 2, 'AC is working at least'),
+      ChatMessage(
+        id: 'sample-sticker',
+        userId: 'a',
+        senderName: 'asha',
+        avatar: AvatarConfig.fromSeed(1),
+        body: '',
+        kind: MessageKind.sticker,
+        createdAt: start.add(const Duration(minutes: 5)),
+      ),
+      ChatMessage(
+        id: 'sample-voice',
+        userId: 'v',
+        senderName: 'vivek',
+        avatar: AvatarConfig.fromSeed(2),
+        body: '',
+        kind: MessageKind.voice,
+        meta: const {
+          'duration_ms': 14000,
+          'bars': [0.2, 0.5, 0.9, 0.6, 0.3, 0.7, 1, 0.4, 0.6, 0.2],
+        },
+        createdAt: start.add(const Duration(minutes: 6)),
+      ),
     ].reversed.toList();
   }
 
@@ -431,7 +453,11 @@ class _PreviewChatRepository implements ChatRepository {
   }
 
   @override
-  Future<void> send({required String id, required String body}) async {
+  Future<void> send({
+    required String id,
+    required MessageKind kind,
+    String body = '',
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     if (body.contains('fail')) throw AppFailure.network;
     _messages = [
@@ -441,6 +467,7 @@ class _PreviewChatRepository implements ChatRepository {
         senderName: 'preview_rider',
         avatar: AvatarConfig.fromSeed(5),
         body: body,
+        kind: kind,
         createdAt: DateTime.now(),
       ),
       ..._messages,

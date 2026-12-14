@@ -67,16 +67,23 @@ class ChatSender extends Notifier<List<ChatMessage>> {
   /// Returns false when there's nothing to send or no profile yet.
   Future<bool> send(String text) async {
     final body = text.trim();
+    if (body.isEmpty || body.length > ChatMessage.maxLength) return false;
+    return _queue(MessageKind.text, body);
+  }
+
+  /// Sends my avatar as a sticker.
+  Future<bool> sendSticker() => _queue(MessageKind.sticker, '');
+
+  Future<bool> _queue(MessageKind kind, String body) async {
     final me = ref.read(myProfileProvider).value;
-    if (body.isEmpty || body.length > ChatMessage.maxLength || me == null) {
-      return false;
-    }
+    if (me == null) return false;
     final message = ChatMessage(
       id: uuidV4(),
       userId: me.id,
       senderName: me.name,
       avatar: me.avatar,
       body: body,
+      kind: kind,
       createdAt: ref.read(clockProvider)(),
       status: SendStatus.sending,
     );
@@ -105,7 +112,7 @@ class ChatSender extends Notifier<List<ChatMessage>> {
     try {
       await ref
           .read(chatRepositoryProvider)
-          .send(id: message.id, body: message.body);
+          .send(id: message.id, kind: message.kind, body: message.body);
       // Shown as sent until the live copy arrives and replaces it.
       if (ref.mounted) _replace(message.copyWith(status: SendStatus.sent));
     } on Object {
