@@ -9,8 +9,13 @@ abstract interface class ChatRepository {
   /// The newest messages, newest first, updated live.
   Stream<List<ChatMessage>> watchRoom();
 
-  /// Sends [body] with the app-made [id]. The server fills in the rest.
-  Future<void> send({required String id, required String body});
+  /// Sends a message with the app-made [id]. Stickers have no [body].
+  /// The server fills in the sender.
+  Future<void> send({
+    required String id,
+    required MessageKind kind,
+    String body = '',
+  });
 }
 
 class SupabaseChatRepository implements ChatRepository {
@@ -39,9 +44,17 @@ class SupabaseChatRepository implements ChatRepository {
       .handleError((Object error) => throw mapError(error));
 
   @override
-  Future<void> send({required String id, required String body}) async {
+  Future<void> send({
+    required String id,
+    required MessageKind kind,
+    String body = '',
+  }) async {
     try {
-      await _client.from('messages').insert({'id': id, 'body': body});
+      await _client.from('messages').insert({
+        'id': id,
+        'kind': kind.name,
+        'body': body,
+      });
     } on Object catch (error) {
       throw mapError(error);
     }

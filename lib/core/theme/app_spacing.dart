@@ -28,6 +28,16 @@ abstract final class AppSpacing {
   static const double avatarSm = 28;
   static const double avatarMd = 40;
   static const double avatarLg = 56;
+  static const double avatarSticker = 72;
+
+  // Chat
+  static const double chatBar = 3;
+  static const double labelTracking = 0.8;
+  static const double voiceWave = 28;
+  static const double voiceRowMax = 280;
+  static const double voiceBar = 3;
+  static const double voiceBarGap = 2;
+  static const double nearBottom = 120;
 
   // Full-body avatar heights.
   static const double avatarBodyEditor = 180;

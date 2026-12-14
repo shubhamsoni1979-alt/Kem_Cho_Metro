@@ -14,6 +14,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.orange2,
     required this.onOrange,
     required this.sky,
+    required this.orangeText,
+    required this.skyText,
     required this.mint,
     required this.sun,
     required this.error,
@@ -41,6 +43,11 @@ class AppColors extends ThemeExtension<AppColors> {
   /// fails AA).
   final Color onOrange;
   final Color sky;
+
+  /// Orange and sky blue dark enough for small text on [background]
+  /// (AA 4.5:1). The plain [orange] and [sky] are for fills and bars.
+  final Color orangeText;
+  final Color skyText;
   final Color mint;
   final Color sun;
   final Color error;
@@ -70,6 +77,8 @@ class AppColors extends ThemeExtension<AppColors> {
     orange2: _orange2,
     onOrange: _nearBlack,
     sky: _sky,
+    orangeText: Color(0xFFB54A0C),
+    skyText: Color(0xFF0B6AA8),
     mint: _mint,
     sun: _sun,
     error: Color(0xFFD93025),
@@ -91,6 +100,8 @@ class AppColors extends ThemeExtension<AppColors> {
     orange2: _orange2,
     onOrange: _nearBlack,
     sky: _sky,
+    orangeText: _orange,
+    skyText: _sky,
     mint: _mint,
     sun: _sun,
     // Lighter red: #D93025 is only 3.9:1 on the dark background.
@@ -114,6 +125,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? orange2,
     Color? onOrange,
     Color? sky,
+    Color? orangeText,
+    Color? skyText,
     Color? mint,
     Color? sun,
     Color? error,
@@ -134,6 +147,8 @@ class AppColors extends ThemeExtension<AppColors> {
       orange2: orange2 ?? this.orange2,
       onOrange: onOrange ?? this.onOrange,
       sky: sky ?? this.sky,
+      orangeText: orangeText ?? this.orangeText,
+      skyText: skyText ?? this.skyText,
       mint: mint ?? this.mint,
       sun: sun ?? this.sun,
       error: error ?? this.error,
@@ -160,6 +175,8 @@ class AppColors extends ThemeExtension<AppColors> {
       orange2: mix(orange2, other.orange2),
       onOrange: mix(onOrange, other.onOrange),
       sky: mix(sky, other.sky),
+      orangeText: mix(orangeText, other.orangeText),
+      skyText: mix(skyText, other.skyText),
       mint: mix(mint, other.mint),
       sun: mix(sun, other.sun),
       error: mix(error, other.error),
