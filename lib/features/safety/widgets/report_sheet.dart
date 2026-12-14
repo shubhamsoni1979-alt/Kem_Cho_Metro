@@ -160,3 +160,46 @@ Future<bool> confirmAndBlock(
   if (context.mounted) showAppSnack(context, '$name is blocked.');
   return true;
 }
+
+/// A sheet with "Report [name]" and "Block [name]". [messageId] is the
+/// ride room message being reported, if any.
+Future<void> showRiderActions(
+  BuildContext context,
+  WidgetRef ref, {
+  required String userId,
+  required String name,
+  String? messageId,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheet) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.flag_rounded),
+          title: Text('Report $name'),
+          onTap: () {
+            Navigator.of(sheet).pop();
+            showReportSheet(
+              context,
+              targetUserId: userId,
+              targetName: name,
+              messageId: messageId,
+            );
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.block_rounded),
+          title: Text('Block $name'),
+          onTap: () {
+            Navigator.of(sheet).pop();
+            confirmAndBlock(context, ref, userId: userId, name: name);
+          },
+        ),
+        const SizedBox(height: AppSpacing.lg),
+      ],
+    ),
+  );
+}

@@ -7,6 +7,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
 import '../../auth/screens/profile_screen.dart';
 import '../../checkin/providers/checkin_providers.dart';
+import '../../friends/widgets/requests_badge.dart';
 import '../../ride/screens/ride_room_screen.dart';
 import '../../settings/widgets/theme_toggle_button.dart';
 import '../providers/timetable_providers.dart';
@@ -34,6 +35,7 @@ class HomeScreen extends ConsumerWidget {
               MaterialPageRoute<void>(builder: (_) => const RideRoomScreen()),
             ),
           ),
+          const FriendsButton(),
           const ThemeToggleButton(),
           IconButton(
             tooltip: 'Profile',

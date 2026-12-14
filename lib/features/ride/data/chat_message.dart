@@ -96,11 +96,15 @@ class ChatMessage {
   final Map<String, dynamic> meta;
   final SendStatus status;
 
-  ChatMessage copyWith({SendStatus? status}) => ChatMessage(
+  ChatMessage copyWith({
+    String? senderName,
+    AvatarConfig? avatar,
+    SendStatus? status,
+  }) => ChatMessage(
     id: id,
     userId: userId,
-    senderName: senderName,
-    avatar: avatar,
+    senderName: senderName ?? this.senderName,
+    avatar: avatar ?? this.avatar,
     body: body,
     createdAt: createdAt,
     kind: kind,

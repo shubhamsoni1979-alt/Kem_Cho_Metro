@@ -13,6 +13,9 @@ import '../../features/auth/widgets/avatar_editor_sheet.dart';
 import '../../features/checkin/data/checkin_repository.dart';
 import '../../features/checkin/data/checkin_snapshot.dart';
 import '../../features/checkin/providers/checkin_providers.dart';
+import '../../features/dm/data/dm_repository.dart';
+import '../../features/dm/providers/dm_providers.dart';
+import '../../features/friends/data/friend_entry.dart';
 import '../../features/friends/data/friend_repository.dart';
 import '../../features/friends/providers/friend_request_providers.dart';
 import '../../features/home/data/map_presence.dart';
@@ -32,6 +35,7 @@ import '../../features/settings/widgets/theme_toggle_button.dart';
 import '../models/avatar_config.dart';
 import '../theme/app_spacing.dart';
 import '../utils/app_failure.dart';
+import '../utils/uuid.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_avatar.dart';
 import '../widgets/app_avatar_body.dart';
@@ -398,7 +402,8 @@ final List<Override> widgetPreviewOverrides = [
   checkinRepositoryProvider.overrideWithValue(
     const _PreviewCheckinRepository(),
   ),
-  friendRepositoryProvider.overrideWithValue(const _PreviewFriendRepository()),
+  friendRepositoryProvider.overrideWith((ref) => _PreviewFriendRepository()),
+  dmRepositoryProvider.overrideWith((ref) => _PreviewDmRepository()),
   rideRepositoryProvider.overrideWithValue(const _PreviewRideRepository()),
   chatRepositoryProvider.overrideWith((ref) => _PreviewChatRepository()),
   safetyRepositoryProvider.overrideWithValue(const _PreviewSafetyRepository()),
@@ -531,12 +536,153 @@ class _PreviewCheckinRepository implements CheckinRepository {
       Future<void>.delayed(const Duration(milliseconds: 700));
 }
 
+/// Two friends, one request each way. Accept, decline, cancel and
+/// unfriend change the list after a short delay.
 class _PreviewFriendRepository implements FriendRepository {
-  const _PreviewFriendRepository();
+  _PreviewFriendRepository() {
+    final now = DateTime.now();
+    FriendEntry entry(
+      String name,
+      int seed, {
+      bool accepted = true,
+      bool incoming = false,
+      int hoursAgo = 1,
+    }) => FriendEntry(
+      friendshipId: 'f-$name',
+      rider: _previewRider(name, seed),
+      accepted: accepted,
+      incoming: incoming,
+      createdAt: now.subtract(Duration(hours: hoursAgo)),
+    );
+    _entries = [
+      entry('asha', 1, accepted: false, incoming: true),
+      entry('vivek', 2, accepted: false, hoursAgo: 3),
+      entry('mehul', 3, hoursAgo: 30),
+      entry('kinjal', 7, hoursAgo: 50),
+    ];
+  }
+
+  static const Duration _delay = Duration(milliseconds: 700);
+  late List<FriendEntry> _entries;
+  final StreamController<List<FriendEntry>> _changes =
+      StreamController<List<FriendEntry>>.broadcast();
 
   @override
-  Future<void> sendRequest(String userId) =>
-      Future<void>.delayed(const Duration(milliseconds: 700));
+  Future<void> sendRequest(String userId) => Future<void>.delayed(_delay);
+
+  @override
+  Stream<List<FriendEntry>> watchFriends() async* {
+    yield _entries;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> accept(String friendshipId) async {
+    await Future<void>.delayed(_delay);
+    _entries = [
+      for (final e in _entries)
+        if (e.friendshipId == friendshipId)
+          FriendEntry(
+            friendshipId: e.friendshipId,
+            rider: e.rider,
+            accepted: true,
+            incoming: e.incoming,
+            createdAt: e.createdAt,
+          )
+        else
+          e,
+    ];
+    _changes.add(_entries);
+  }
+
+  @override
+  Future<void> remove(String friendshipId) async {
+    await Future<void>.delayed(_delay);
+    _entries = [
+      for (final e in _entries)
+        if (e.friendshipId != friendshipId) e,
+    ];
+    _changes.add(_entries);
+  }
+}
+
+/// 60 old messages (so older ones load on scroll up). The friend answers
+/// each text a moment later; a message containing "fail" fails.
+class _PreviewDmRepository implements DmRepository {
+  _PreviewDmRepository() {
+    final start = DateTime.now().subtract(const Duration(hours: 2));
+    const lines = [
+      'Kem cho! Same train tomorrow?',
+      'Yes, the 8:40 from Thaltej',
+      'Front coach is less crowded',
+      'Noted 👍',
+    ];
+    _history = [
+      for (var i = 0; i < 60; i++)
+        ChatMessage(
+          id: 'dm-$i',
+          userId: i.isEven ? 'friend' : 'preview',
+          senderName: '',
+          avatar: AvatarConfig.fromSeed(0),
+          body: '${lines[i % lines.length]} (#${i + 1})',
+          createdAt: start.add(Duration(minutes: i)),
+        ),
+    ].reversed.toList();
+  }
+
+  late List<ChatMessage> _history;
+  final StreamController<ChatMessage> _incoming =
+      StreamController<ChatMessage>.broadcast();
+  String _friendId = 'friend';
+
+  @override
+  Future<List<ChatMessage>> fetchPage(
+    String friendId, {
+    DateTime? before,
+    int limit = DmRepository.pageSize,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    _friendId = friendId;
+    return [
+      for (final m in _history)
+        if (before == null || m.createdAt.isBefore(before))
+          ChatMessage(
+            id: m.id,
+            userId: m.userId == 'friend' ? friendId : m.userId,
+            senderName: '',
+            avatar: m.avatar,
+            body: m.body,
+            createdAt: m.createdAt,
+          ),
+    ].take(limit).toList();
+  }
+
+  @override
+  Stream<ChatMessage> watchIncoming(String friendId) => _incoming.stream;
+
+  @override
+  Future<void> send({
+    required String id,
+    required String toUser,
+    required MessageKind kind,
+    String body = '',
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (body.contains('fail')) throw AppFailure.network;
+    if (kind != MessageKind.text) return;
+    Timer(const Duration(milliseconds: 1500), () {
+      _incoming.add(
+        ChatMessage(
+          id: uuidV4(),
+          userId: _friendId,
+          senderName: '',
+          avatar: AvatarConfig.fromSeed(0),
+          body: 'Haha, see you on the platform!',
+          createdAt: DateTime.now(),
+        ),
+      );
+    });
+  }
 }
 
 MapRider _previewRider(String name, int seed) =>

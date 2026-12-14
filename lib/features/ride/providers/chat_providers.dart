@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/send_spacer.dart';
 import '../../../core/utils/uuid.dart';
 import '../../../core/utils/word_filter.dart';
 import '../../../data/supabase_client.dart';
@@ -73,7 +74,7 @@ class ChatSender extends Notifier<List<ChatMessage>> {
   /// The gap for accounts in their first 24 hours.
   static const Duration newAccountGap = Duration(seconds: 3);
 
-  DateTime? _lastSend;
+  final SendSpacer _spacer = SendSpacer();
 
   @override
   List<ChatMessage> build() {
@@ -130,15 +131,11 @@ class ChatSender extends Notifier<List<ChatMessage>> {
   }
 
   Future<void> _deliver(ChatMessage message) async {
-    // Space sends at least [gap] apart (client-side debounce).
     final now = ref.read(clockProvider)();
     final isNew = ref.read(myProfileProvider).value?.isNewAt(now) ?? true;
-    final last = _lastSend;
-    final earliest = last == null ? now : last.add(isNew ? newAccountGap : gap);
-    final at = earliest.isAfter(now) ? earliest : now;
-    _lastSend = at;
-    final wait = at.difference(now);
+    final wait = _spacer.waitFor(now, isNew ? newAccountGap : gap);
     if (wait > Duration.zero) await Future<void>.delayed(wait);
+    if (!ref.mounted) return;
     try {
       await ref
           .read(chatRepositoryProvider)
