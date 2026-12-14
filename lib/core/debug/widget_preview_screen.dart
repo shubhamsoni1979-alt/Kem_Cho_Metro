@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
@@ -14,8 +16,11 @@ import '../../features/checkin/providers/checkin_providers.dart';
 import '../../features/friends/data/friend_repository.dart';
 import '../../features/friends/providers/friend_request_providers.dart';
 import '../../features/home/data/map_presence.dart';
+import '../../features/ride/data/chat_message.dart';
+import '../../features/ride/data/chat_repository.dart';
 import '../../features/ride/data/ride_repository.dart';
 import '../../features/ride/data/ride_session.dart';
+import '../../features/ride/providers/chat_providers.dart';
 import '../../features/ride/providers/ride_providers.dart';
 import '../../features/home/providers/map_providers.dart';
 import '../../features/home/screens/home_screen.dart';
@@ -23,6 +28,7 @@ import '../../features/settings/providers/theme_mode_provider.dart';
 import '../../features/settings/widgets/theme_toggle_button.dart';
 import '../models/avatar_config.dart';
 import '../theme/app_spacing.dart';
+import '../utils/app_failure.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_avatar.dart';
 import '../widgets/app_avatar_body.dart';
@@ -387,7 +393,61 @@ final List<Override> widgetPreviewOverrides = [
   ),
   friendRepositoryProvider.overrideWithValue(const _PreviewFriendRepository()),
   rideRepositoryProvider.overrideWithValue(const _PreviewRideRepository()),
+  chatRepositoryProvider.overrideWith((ref) => _PreviewChatRepository()),
 ];
+
+/// A room with a few messages. Sent messages appear after a short delay;
+/// a message containing "fail" fails, to show Retry.
+class _PreviewChatRepository implements ChatRepository {
+  _PreviewChatRepository() {
+    final start = DateTime.now().subtract(const Duration(minutes: 6));
+    var minute = 0;
+    ChatMessage sample(String id, String name, int seed, String body) =>
+        ChatMessage(
+          id: 'sample-${minute++}',
+          userId: id,
+          senderName: name,
+          avatar: AvatarConfig.fromSeed(seed),
+          body: body,
+          createdAt: start.add(Duration(minutes: minute)),
+        );
+    _messages = [
+      sample('a', 'asha', 1, 'Kem cho! Anyone going to Kalupur?'),
+      sample('a', 'asha', 1, 'Train is packed today 😅'),
+      sample('v', 'vivek', 2, 'Going till Gheekanta'),
+      sample('preview', 'preview_rider', 5, 'Same, till Kalupur!'),
+      sample('v', 'vivek', 2, 'AC is working at least'),
+    ].reversed.toList();
+  }
+
+  late List<ChatMessage> _messages;
+  final StreamController<List<ChatMessage>> _changes =
+      StreamController<List<ChatMessage>>.broadcast();
+
+  @override
+  Stream<List<ChatMessage>> watchRoom() async* {
+    yield _messages;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> send({required String id, required String body}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (body.contains('fail')) throw AppFailure.network;
+    _messages = [
+      ChatMessage(
+        id: id,
+        userId: 'preview',
+        senderName: 'preview_rider',
+        avatar: AvatarConfig.fromSeed(5),
+        body: body,
+        createdAt: DateTime.now(),
+      ),
+      ..._messages,
+    ];
+    _changes.add(_messages);
+  }
+}
 
 /// Locked at first; "I'm on the metro" opens a 45-minute session.
 class _PreviewRideRepository implements RideRepository {

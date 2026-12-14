@@ -7,6 +7,8 @@ import 'package:kem_cho_metro/features/auth/data/profile_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_snapshot.dart';
 import 'package:kem_cho_metro/features/friends/data/friend_repository.dart';
+import 'package:kem_cho_metro/features/ride/data/chat_message.dart';
+import 'package:kem_cho_metro/features/ride/data/chat_repository.dart';
 import 'package:kem_cho_metro/features/ride/data/location_source.dart';
 import 'package:kem_cho_metro/features/ride/data/ride_failure.dart';
 import 'package:kem_cho_metro/features/ride/data/ride_repository.dart';
@@ -173,4 +175,53 @@ class FakeLocationSource implements LocationSource {
 
   @override
   Future<void> openSettings(SettingsFix fix) async => opened.add(fix);
+}
+
+/// A live room in memory. Sent messages echo back like realtime would.
+class FakeChatRepository implements ChatRepository {
+  List<ChatMessage> messages = [];
+  final StreamController<List<ChatMessage>> _changes =
+      StreamController<List<ChatMessage>>.broadcast();
+  final List<String> sent = [];
+  int watchCalls = 0;
+  Object? sendError;
+  Object? watchError;
+
+  /// When set, sends wait for it, to observe the "sending" state.
+  Completer<void>? gate;
+
+  @override
+  Stream<List<ChatMessage>> watchRoom() async* {
+    watchCalls++;
+    final error = watchError;
+    if (error != null) throw error;
+    yield messages;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> send({required String id, required String body}) async {
+    await gate?.future;
+    final error = sendError;
+    if (error != null) throw error;
+    sent.add(body);
+    messages = [
+      ChatMessage(
+        id: id,
+        userId: 'me',
+        senderName: 'rider_1',
+        avatar: AvatarConfig.fromSeed(4),
+        body: body,
+        createdAt: DateTime(2026, 12, 16, 8, 0),
+      ),
+      ...messages,
+    ];
+    _changes.add(messages);
+  }
+
+  /// Someone else's message arrives.
+  void receive(ChatMessage message) {
+    messages = [message, ...messages];
+    _changes.add(messages);
+  }
 }
