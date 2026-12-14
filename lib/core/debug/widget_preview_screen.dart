@@ -22,6 +22,9 @@ import '../../features/ride/data/ride_repository.dart';
 import '../../features/ride/data/ride_session.dart';
 import '../../features/ride/providers/chat_providers.dart';
 import '../../features/ride/providers/ride_providers.dart';
+import '../../features/safety/data/report_reason.dart';
+import '../../features/safety/data/safety_repository.dart';
+import '../../features/safety/providers/safety_providers.dart';
 import '../../features/home/providers/map_providers.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
@@ -377,8 +380,12 @@ class _PreviewProfileRepository implements ProfileRepository {
   Future<void> updateName(String name) => Future<void>.delayed(_fakeDelay);
 
   @override
-  Future<Profile> fetchMyProfile() async =>
-      const Profile(id: 'preview', name: 'preview_rider', avatarSeed: 5);
+  Future<Profile> fetchMyProfile() async => Profile(
+    id: 'preview',
+    name: 'preview_rider',
+    avatarSeed: 5,
+    createdAt: DateTime(2026),
+  );
 }
 
 /// Overrides main.dart applies when it opens the preview.
@@ -394,7 +401,26 @@ final List<Override> widgetPreviewOverrides = [
   friendRepositoryProvider.overrideWithValue(const _PreviewFriendRepository()),
   rideRepositoryProvider.overrideWithValue(const _PreviewRideRepository()),
   chatRepositoryProvider.overrideWith((ref) => _PreviewChatRepository()),
+  safetyRepositoryProvider.overrideWithValue(const _PreviewSafetyRepository()),
 ];
+
+class _PreviewSafetyRepository implements SafetyRepository {
+  const _PreviewSafetyRepository();
+
+  @override
+  Future<void> block(String userId) =>
+      Future<void>.delayed(const Duration(milliseconds: 500));
+
+  @override
+  Future<Set<String>> fetchBlocked() async => const {};
+
+  @override
+  Future<void> report({
+    required String targetUserId,
+    String? messageId,
+    required ReportReason reason,
+  }) => Future<void>.delayed(const Duration(milliseconds: 500));
+}
 
 /// A room with a few messages. Sent messages appear after a short delay;
 /// a message containing "fail" fails, to show Retry.

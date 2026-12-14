@@ -39,6 +39,9 @@ class RideFailure extends AppFailure {
     'Location is blocked for Kem Cho Metro. Allow it in Settings.',
     fix: SettingsFix.app,
   );
+  static const RideFailure banned = RideFailure(
+    'Your account is suspended, so you can’t start a ride.',
+  );
   static const RideFailure signedOut = RideFailure(
     'Your session ended. Please log in again.',
   );

@@ -81,6 +81,7 @@ class SupabaseRideRepository implements RideRepository {
       'rate_limited' => RideFailure.rateLimited,
       'not_configured' => RideFailure.notReady,
       'not_signed_in' => RideFailure.signedOut,
+      'banned' => RideFailure.banned,
       _ => status == 401 ? RideFailure.signedOut : AppFailure.unknown,
     };
   }

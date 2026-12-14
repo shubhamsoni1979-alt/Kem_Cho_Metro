@@ -17,6 +17,7 @@ class ChatComposer extends StatefulWidget {
     required this.onSend,
     this.onSticker,
     this.myAvatar,
+    this.validate,
     this.enabled = true,
   });
 
@@ -24,6 +25,9 @@ class ChatComposer extends StatefulWidget {
   final Future<bool> Function(String text) onSend;
   final Future<bool> Function()? onSticker;
   final AvatarConfig? myAvatar;
+
+  /// Returns why the text can't be sent (shown under the box), or null.
+  final String? Function(String text)? validate;
   final bool enabled;
 
   @override
@@ -70,97 +74,131 @@ class _ChatComposerState extends State<ChatComposer> {
           horizontal: AppSpacing.xs,
           vertical: AppSpacing.sm,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            IconButton(
-              tooltip: 'Camera',
-              onPressed: enabled ? () => _soon('Camera') : null,
-              icon: const Icon(Icons.photo_camera_rounded),
-            ),
-            Expanded(
-              child: Container(
-                constraints: const BoxConstraints(
-                  minHeight: AppSpacing.minTouchTarget,
+        child: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller,
+          builder: (context, value, row) {
+            final problem = value.text.trim().isEmpty
+                ? null
+                : widget.validate?.call(value.text);
+            if (problem == null) return row!;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      problem,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: colors.error),
+                    ),
+                  ),
                 ),
-                padding: const EdgeInsets.only(left: AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: colors.card,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        enabled: enabled,
-                        minLines: 1,
-                        maxLines: 4,
-                        maxLength: ChatMessage.maxLength,
-                        maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                        keyboardType: TextInputType.multiline,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          hintText: enabled ? 'Chat' : 'Chat is locked',
-                          counterText: '',
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.md,
+                row!,
+              ],
+            );
+          },
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              IconButton(
+                tooltip: 'Camera',
+                onPressed: enabled ? () => _soon('Camera') : null,
+                icon: const Icon(Icons.photo_camera_rounded),
+              ),
+              Expanded(
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: AppSpacing.minTouchTarget,
+                  ),
+                  padding: const EdgeInsets.only(left: AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: colors.card,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          enabled: enabled,
+                          minLines: 1,
+                          maxLines: 4,
+                          maxLength: ChatMessage.maxLength,
+                          maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                          keyboardType: TextInputType.multiline,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            hintText: enabled ? 'Chat' : 'Chat is locked',
+                            counterText: '',
+                            filled: false,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.md,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    ValueListenableBuilder<TextEditingValue>(
-                      valueListenable: _controller,
-                      builder: (_, value, _) {
-                        final hasText = value.text.trim().isNotEmpty;
-                        if (!hasText) {
+                      ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _controller,
+                        builder: (_, value, _) {
+                          final hasText = value.text.trim().isNotEmpty;
+                          final blocked =
+                              hasText &&
+                              widget.validate?.call(value.text) != null;
+                          if (!hasText) {
+                            return IconButton(
+                              tooltip: 'Voice note',
+                              onPressed: enabled
+                                  ? () => _soon('Voice notes')
+                                  : null,
+                              icon: const Icon(Icons.mic_rounded),
+                            );
+                          }
                           return IconButton(
-                            tooltip: 'Voice note',
-                            onPressed: enabled
-                                ? () => _soon('Voice notes')
+                            tooltip: 'Send',
+                            color: colors.orangeText,
+                            onPressed: enabled && !_busy && !blocked
+                                ? () => _run(
+                                    () => widget.onSend(_controller.text),
+                                    clear: true,
+                                  )
                                 : null,
-                            icon: const Icon(Icons.mic_rounded),
+                            icon: const Icon(Icons.send_rounded),
                           );
-                        }
-                        return IconButton(
-                          tooltip: 'Send',
-                          color: colors.orangeText,
-                          onPressed: enabled && !_busy
-                              ? () => _run(
-                                  () => widget.onSend(_controller.text),
-                                  clear: true,
-                                )
-                              : null,
-                          icon: const Icon(Icons.send_rounded),
-                        );
-                      },
-                    ),
-                  ],
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            IconButton(
-              tooltip: 'Send my avatar sticker',
-              onPressed:
-                  enabled && !_busy && onSticker != null && avatar != null
-                  ? () => _run(onSticker)
-                  : null,
-              icon: avatar == null
-                  ? const Icon(Icons.face_rounded)
-                  : AppAvatar(config: avatar, size: AppAvatarSize.small),
-            ),
-            IconButton(
-              tooltip: 'More',
-              onPressed: enabled ? () => _soon('More options') : null,
-              icon: const Icon(Icons.add_circle_outline_rounded),
-            ),
-          ],
+              IconButton(
+                tooltip: 'Send my avatar sticker',
+                onPressed:
+                    enabled && !_busy && onSticker != null && avatar != null
+                    ? () => _run(onSticker)
+                    : null,
+                icon: avatar == null
+                    ? const Icon(Icons.face_rounded)
+                    : AppAvatar(config: avatar, size: AppAvatarSize.small),
+              ),
+              IconButton(
+                tooltip: 'More',
+                onPressed: enabled ? () => _soon('More options') : null,
+                icon: const Icon(Icons.add_circle_outline_rounded),
+              ),
+            ],
+          ),
         ),
       ),
     );
