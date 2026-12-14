@@ -7,6 +7,10 @@ import 'package:kem_cho_metro/features/auth/data/profile_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_snapshot.dart';
 import 'package:kem_cho_metro/features/friends/data/friend_repository.dart';
+import 'package:kem_cho_metro/features/ride/data/location_source.dart';
+import 'package:kem_cho_metro/features/ride/data/ride_failure.dart';
+import 'package:kem_cho_metro/features/ride/data/ride_repository.dart';
+import 'package:kem_cho_metro/features/ride/data/ride_session.dart';
 
 /// In-memory auth for tests. Set [signInError] / [signUpOutcome] to steer it.
 class FakeAuthRepository implements AuthRepository {
@@ -135,4 +139,38 @@ class FakeFriendRepository implements FriendRepository {
     if (e != null) throw e;
     sent.add(userId);
   }
+}
+
+class FakeRideRepository implements RideRepository {
+  RideSession? active;
+  Object? fetchError;
+  Object? startError;
+  RideSession? next;
+  int starts = 0;
+
+  @override
+  Future<RideSession?> fetchActive() async {
+    final error = fetchError;
+    if (error != null) throw error;
+    return active;
+  }
+
+  @override
+  Future<RideSession> startRide() async {
+    starts++;
+    final error = startError;
+    if (error != null) throw error;
+    return active = next!;
+  }
+}
+
+class FakeLocationSource implements LocationSource {
+  final List<SettingsFix> opened = [];
+
+  @override
+  Future<LocationReading> current() async =>
+      const LocationReading(lat: 23, lng: 72.5, accuracy: 10, mocked: false);
+
+  @override
+  Future<void> openSettings(SettingsFix fix) async => opened.add(fix);
 }

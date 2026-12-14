@@ -7,6 +7,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
 import '../../auth/screens/profile_screen.dart';
 import '../../checkin/providers/checkin_providers.dart';
+import '../../ride/screens/ride_room_screen.dart';
 import '../../settings/widgets/theme_toggle_button.dart';
 import '../providers/timetable_providers.dart';
 import '../widgets/greeting_card.dart';
@@ -26,6 +27,13 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Kem Cho Metro'),
         actions: [
+          IconButton(
+            tooltip: 'Ride room',
+            icon: const Icon(Icons.forum_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const RideRoomScreen()),
+            ),
+          ),
           const ThemeToggleButton(),
           IconButton(
             tooltip: 'Profile',
