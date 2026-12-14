@@ -39,6 +39,25 @@ abstract final class AppSpacing {
   static const double stationDot = 7;
   static const double stationDotSelected = 10;
 
+  // Street map.
+  static const double mapHeight = 400;
+  static const double mapStationSpacing = 56;
+  static const double mapEdge = 48;
+  static const double mapDot = 16;
+  static const double mapDotSelected = 20;
+  static const double mapDotBorder = 3;
+  static const double mapGlow = 120;
+  static const double mapRoadThick = 10;
+  static const double mapRoadThin = 3;
+  static const double mapRiver = 28;
+  static const double mapLine = 6;
+  static const double mapLineCasing = 12;
+  static const double mapStreetGap = 64;
+  static const double avatarBodyFriend = 70;
+  static const double avatarBodyMe = 78;
+  static const double avatarBodyOther = 64;
+  static const double avatarGroupOverlap = 12;
+
   // Story-style ring around avatars.
   static const double ringWidth = 3;
   static const double ringGap = 2;

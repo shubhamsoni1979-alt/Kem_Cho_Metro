@@ -4,12 +4,15 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kem_cho_metro/core/theme/app_theme.dart';
+import 'package:kem_cho_metro/data/local_storage.dart';
 import 'package:kem_cho_metro/features/auth/providers/profile_providers.dart';
 import 'package:kem_cho_metro/features/home/data/timetable.dart';
 import 'package:kem_cho_metro/features/home/providers/timetable_providers.dart';
 import 'package:kem_cho_metro/features/home/screens/home_screen.dart';
+import 'package:kem_cho_metro/features/home/widgets/station_info_card.dart';
 import 'package:kem_cho_metro/features/home/widgets/station_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes.dart';
 
@@ -60,17 +63,23 @@ void main() {
 
   group('Home', () {
     late DateTime now;
+    late SharedPreferences prefs;
 
     Widget app() => ProviderScope(
       overrides: [
         clockProvider.overrideWithValue(() => now),
         timetableProvider.overrideWith((ref) => timetable),
+        sharedPreferencesProvider.overrideWithValue(prefs),
         profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
       ],
       child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
     );
 
-    setUp(() => now = _at(8, 13));
+    setUp(() async {
+      now = _at(8, 13);
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+    });
 
     testWidgets('greets the rider and selecting a station updates trains', (
       tester,
@@ -80,9 +89,16 @@ void main() {
       expect(find.text('Kem cho, rider_1!'), findsOneWidget);
       expect(find.text('in 7 min'), findsOneWidget); // Thaltej Gam
 
-      await tester.tap(find.text('Gujarat University'));
+      // Tap the station dot on the map.
+      await tester.tap(find.bySemanticsLabel('Gujarat University station'));
       await tester.pump();
-      expect(find.text('Next trains at Gujarat University'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(StationInfoCard),
+          matching: find.text('Gujarat University'),
+        ),
+        findsOneWidget,
+      );
       // Station 5: eastbound 08:18 (5 min), westbound 08:16 (3 min).
       expect(find.text('in 3 min'), findsOneWidget);
     });
