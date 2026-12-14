@@ -6,7 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../providers/ride_providers.dart';
 
-/// "Open for 44:59". Only this chip rebuilds every second.
+/// Timer icon and "44:59". Only this chip rebuilds every second.
 class RideCountdown extends ConsumerWidget {
   const RideCountdown({super.key});
 
@@ -34,7 +34,7 @@ class RideCountdown extends ConsumerWidget {
             Icon(Icons.timer_rounded, color: colors.orange),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              'Open for $text',
+              text,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
