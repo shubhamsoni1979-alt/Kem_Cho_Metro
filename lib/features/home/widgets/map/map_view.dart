@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_avatar_body.dart';
 import '../../data/map_presence.dart';
 import '../../data/station.dart';
@@ -149,7 +150,7 @@ class _PresenceLayer extends ConsumerWidget {
               at: geometry.station(myStation),
               chip:
                   '${stations[myStation].name} · '
-                  '${presence.countAt(myStation)} riders',
+                  '${ridersLabel(presence.countAt(myStation))}',
               mapWidth: geometry.size.width,
               child: _RiderGroup(me: me, others: presence.ridersHere),
             ),
@@ -357,6 +358,11 @@ class _StationDot extends ConsumerWidget {
     final selected = ref.watch(
       selectedStationProvider.select((s) => s == index),
     );
+    final count = selected
+        ? ref.watch(
+            mapPresenceProvider.select((p) => p.value?.countAt(index) ?? 0),
+          )
+        : 0;
     final colors = context.colors;
     const target = AppSpacing.minTouchTarget;
     final dot = selected ? AppSpacing.mapDotSelected : AppSpacing.mapDot;
@@ -368,27 +374,63 @@ class _StationDot extends ConsumerWidget {
       child: Semantics(
         button: true,
         selected: selected,
-        label: '$name station',
+        label: count > 0
+            ? '$name station, ${ridersLabel(count)}'
+            : '$name station',
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => ref.read(selectedStationProvider.notifier).select(index),
-          child: Center(
-            child: AnimatedContainer(
-              duration: kThemeAnimationDuration,
-              width: dot,
-              height: dot,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? colors.orange : colors.background,
-                border: Border.all(
-                  color: selected ? colors.background : colors.orange,
-                  width: AppSpacing.mapDotBorder,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Center(
+                child: AnimatedContainer(
+                  duration: kThemeAnimationDuration,
+                  width: dot,
+                  height: dot,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: selected ? colors.orange : colors.background,
+                    border: Border.all(
+                      color: selected ? colors.background : colors.orange,
+                      width: AppSpacing.mapDotBorder,
+                    ),
+                  ),
                 ),
               ),
-            ),
+              if (count > 0)
+                Positioned(right: 0, top: 0, child: _CountBadge(count: count)),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Active riders at the selected station, on its dot.
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      constraints: const BoxConstraints(minWidth: AppSpacing.mapBadge),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: colors.text,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      ),
+      child: Text(
+        '$count',
+        textAlign: TextAlign.center,
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: colors.background),
       ),
     );
   }

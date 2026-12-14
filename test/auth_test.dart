@@ -12,6 +12,7 @@ import 'package:kem_cho_metro/features/auth/providers/profile_providers.dart';
 import 'package:kem_cho_metro/features/auth/providers/sign_up_providers.dart';
 import 'package:kem_cho_metro/features/auth/screens/login_screen.dart';
 import 'package:kem_cho_metro/features/auth/screens/sign_up_screen.dart';
+import 'package:kem_cho_metro/features/checkin/providers/checkin_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -207,6 +208,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           authRepositoryProvider.overrideWithValue(auth),
           profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+          checkinRepositoryProvider.overrideWithValue(FakeCheckinRepository()),
         ],
         child: const KemChoMetroApp(),
       ),

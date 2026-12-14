@@ -6,6 +6,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
 import '../../auth/screens/profile_screen.dart';
+import '../../checkin/providers/checkin_providers.dart';
 import '../../settings/widgets/theme_toggle_button.dart';
 import '../providers/timetable_providers.dart';
 import '../widgets/greeting_card.dart';
@@ -66,19 +67,26 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
             ];
-            return ListView.builder(
-              padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
-              itemCount: header.length + count,
-              itemBuilder: (_, i) {
-                if (i < header.length) return header[i];
-                final index = i - header.length;
-                return StationTile(
-                  key: ValueKey(t.stations[index].id),
-                  station: t.stations[index],
-                  index: index,
-                  count: count,
-                );
-              },
+            return RefreshIndicator(
+              // Pull down to reload check-ins. Errors show in the card.
+              onRefresh: () => ref
+                  .refresh(checkinSnapshotProvider.future)
+                  .then((_) {}, onError: (Object _) {}),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
+                itemCount: header.length + count,
+                itemBuilder: (_, i) {
+                  if (i < header.length) return header[i];
+                  final index = i - header.length;
+                  return StationTile(
+                    key: ValueKey(t.stations[index].id),
+                    station: t.stations[index],
+                    index: index,
+                    count: count,
+                  );
+                },
+              ),
             );
           },
         ),

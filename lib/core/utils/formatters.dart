@@ -11,3 +11,6 @@ String formatClock(BuildContext context, DateTime time) {
 /// "now", "in 1 min", "in 12 min".
 String formatMinutesAway(int minutes) =>
     minutes <= 0 ? 'now' : 'in $minutes min';
+
+/// "1 rider", "3 riders".
+String ridersLabel(int count) => count == 1 ? '1 rider' : '$count riders';
