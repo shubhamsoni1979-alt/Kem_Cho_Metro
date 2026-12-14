@@ -16,6 +16,7 @@ import '../../features/checkin/providers/checkin_providers.dart';
 import '../../features/dm/data/dm_repository.dart';
 import '../../features/dm/providers/dm_providers.dart';
 import '../../features/friends/data/friend_entry.dart';
+import '../../features/game/providers/game_providers.dart';
 import '../../features/friends/data/friend_repository.dart';
 import '../../features/friends/providers/friend_request_providers.dart';
 import '../../features/home/data/map_presence.dart';
@@ -33,6 +34,7 @@ import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
 import '../../features/settings/widgets/theme_toggle_button.dart';
 import '../models/avatar_config.dart';
+import 'fake_game_server.dart';
 import '../theme/app_spacing.dart';
 import '../utils/app_failure.dart';
 import '../utils/uuid.dart';
@@ -404,6 +406,15 @@ final List<Override> widgetPreviewOverrides = [
   ),
   friendRepositoryProvider.overrideWith((ref) => _PreviewFriendRepository()),
   dmRepositoryProvider.overrideWith((ref) => _PreviewDmRepository()),
+  // The opponent joins after a moment and plays the first empty square.
+  gameRepositoryProvider.overrideWith(
+    (ref) => FakeGameServer(
+      me: 'preview',
+      opponent: 'vivek',
+      opponentName: 'vivek',
+      opponentDelay: const Duration(milliseconds: 1500),
+    ),
+  ),
   rideRepositoryProvider.overrideWithValue(const _PreviewRideRepository()),
   chatRepositoryProvider.overrideWith((ref) => _PreviewChatRepository()),
   safetyRepositoryProvider.overrideWithValue(const _PreviewSafetyRepository()),
