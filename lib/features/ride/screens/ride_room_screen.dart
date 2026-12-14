@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_failure.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
+import '../../game/screens/game_screen.dart';
 import '../data/ride_session.dart';
 import '../providers/ride_providers.dart';
 import '../widgets/chat_composer.dart';
@@ -53,6 +54,14 @@ class _RideRoomScreenState extends ConsumerState<RideRoomScreen> {
           ],
         ),
         actions: [
+          if (open)
+            IconButton(
+              tooltip: 'Find a rider to play tic-tac-toe',
+              icon: const Icon(Icons.grid_3x3_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const GameScreen()),
+              ),
+            ),
           if (open)
             const Padding(
               padding: EdgeInsets.only(right: AppSpacing.screenHorizontal),

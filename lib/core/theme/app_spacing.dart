@@ -39,6 +39,10 @@ abstract final class AppSpacing {
   static const double voiceBarGap = 2;
   static const double nearBottom = 120;
 
+  // Tic-tac-toe board: 84px cells, 8px apart.
+  static const double gameCell = 84;
+  static const double gameGap = sm;
+
   // Full-body avatar heights.
   static const double avatarBodyEditor = 180;
 
