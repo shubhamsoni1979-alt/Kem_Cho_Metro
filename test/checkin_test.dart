@@ -20,6 +20,8 @@ import 'package:kem_cho_metro/features/safety/providers/safety_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:kem_cho_metro/features/engagement/providers/engagement_providers.dart';
+
 import 'fakes.dart';
 
 MapRider _rider(String id, {FriendStatus status = FriendStatus.none}) =>
@@ -98,6 +100,9 @@ void main() {
             timetableProvider.overrideWith((ref) => timetable),
             sharedPreferencesProvider.overrideWithValue(prefs),
             safetyRepositoryProvider.overrideWithValue(FakeSafetyRepository()),
+            engagementRepositoryProvider.overrideWithValue(
+              FakeEngagementRepository(),
+            ),
             profileRepositoryProvider.overrideWithValue(
               FakeProfileRepository(),
             ),

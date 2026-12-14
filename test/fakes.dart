@@ -7,6 +7,8 @@ import 'package:kem_cho_metro/features/auth/data/profile_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_snapshot.dart';
 import 'package:kem_cho_metro/features/dm/data/dm_repository.dart';
+import 'package:kem_cho_metro/features/engagement/data/engagement.dart';
+import 'package:kem_cho_metro/features/engagement/data/engagement_repository.dart';
 import 'package:kem_cho_metro/features/friends/data/friend_entry.dart';
 import 'package:kem_cho_metro/features/friends/data/friend_repository.dart';
 import 'package:kem_cho_metro/features/ride/data/chat_message.dart';
@@ -365,5 +367,36 @@ class FakeSafetyRepository implements SafetyRepository {
     final e = error;
     if (e != null) throw e;
     reports.add((targetUserId, messageId, reason));
+  }
+}
+
+/// Streak, stamps and quests for tests.
+class FakeEngagementRepository implements EngagementRepository {
+  UserStats stats = UserStats.empty;
+  Map<int, DateTime> stamps = {};
+  DailyQuests quests = const DailyQuests();
+  Object? error;
+  int statsCalls = 0;
+
+  @override
+  Future<UserStats> fetchStats() async {
+    statsCalls++;
+    final e = error;
+    if (e != null) throw e;
+    return stats;
+  }
+
+  @override
+  Future<Map<int, DateTime>> fetchStamps() async {
+    final e = error;
+    if (e != null) throw e;
+    return stamps;
+  }
+
+  @override
+  Future<DailyQuests> fetchQuests() async {
+    final e = error;
+    if (e != null) throw e;
+    return quests;
   }
 }

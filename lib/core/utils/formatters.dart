@@ -22,3 +22,25 @@ String formatCountdown(Duration remaining) {
   final seconds = (d.inSeconds % 60).toString().padLeft(2, '0');
   return '$minutes:$seconds';
 }
+
+const List<String> _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "12 Dec 2026".
+String formatShortDate(DateTime date) =>
+    '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+/// "1-day streak", "5-day streak".
+String streakLabel(int days) => '$days-day streak';

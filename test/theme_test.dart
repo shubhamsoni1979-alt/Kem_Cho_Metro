@@ -45,6 +45,9 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
         expect(_contrast(c.skyText, c.background), greaterThanOrEqualTo(4.5));
+        // Passport stamp dates and game marks sit on cards.
+        expect(_contrast(c.orangeText, c.card), greaterThanOrEqualTo(4.5));
+        expect(_contrast(c.skyText, c.card), greaterThanOrEqualTo(4.5));
         expect(_contrast(c.onError, c.error), greaterThanOrEqualTo(4.5));
         // Snack bar: background-coloured text on a text-coloured bar.
         expect(_contrast(c.background, c.text), greaterThanOrEqualTo(4.5));

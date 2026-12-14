@@ -43,6 +43,11 @@ abstract final class AppSpacing {
   static const double gameCell = 84;
   static const double gameGap = sm;
 
+  // Station passport grid: tile height at normal text size (it grows with
+  // the text scale) and the stamp circle.
+  static const double passportTile = 128;
+  static const double passportStamp = 44;
+
   // Full-body avatar heights.
   static const double avatarBodyEditor = 180;
 

@@ -7,6 +7,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
 import '../../auth/screens/profile_screen.dart';
 import '../../checkin/providers/checkin_providers.dart';
+import '../../engagement/widgets/today_card.dart';
 import '../../friends/widgets/requests_badge.dart';
 import '../../ride/screens/ride_room_screen.dart';
 import '../../settings/widgets/theme_toggle_button.dart';
@@ -70,6 +71,8 @@ class HomeScreen extends ConsumerWidget {
               MapView(stations: t.stations),
               const SizedBox(height: AppSpacing.cardGap),
               const StationInfoCard(),
+              const SizedBox(height: AppSpacing.cardGap),
+              const TodayCard(),
               const SizedBox(height: AppSpacing.xl),
               Text(
                 'All stations',
@@ -79,9 +82,12 @@ class HomeScreen extends ConsumerWidget {
             ];
             return RefreshIndicator(
               // Pull down to reload check-ins. Errors show in the card.
-              onRefresh: () => ref
-                  .refresh(checkinSnapshotProvider.future)
-                  .then((_) {}, onError: (Object _) {}),
+              onRefresh: () {
+                TodayCard.refreshEngagementFrom(ref);
+                return ref
+                    .refresh(checkinSnapshotProvider.future)
+                    .then((_) {}, onError: (Object _) {});
+              },
               child: ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(AppSpacing.screenHorizontal),

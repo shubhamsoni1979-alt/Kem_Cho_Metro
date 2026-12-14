@@ -170,6 +170,14 @@ Deno.serve(async (req) => {
     });
     if (upsertError) throw upsertError;
 
+    // 6. Streak and station stamp (M10). The ride is already open, so a
+    //    failure here is logged and not shown to the rider.
+    const { error: statsError } = await admin.rpc("record_ride", {
+      p_user: user.id,
+      p_station: nearest.id,
+    });
+    if (statsError) console.error("record_ride failed", statsError.message);
+
     return reply(200, { station: nearest.id, expires_at: expiresAt });
   } catch (_e) {
     // Never echo internal errors to the client.
