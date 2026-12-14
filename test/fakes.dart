@@ -6,6 +6,8 @@ import 'package:kem_cho_metro/features/auth/data/profile.dart';
 import 'package:kem_cho_metro/features/auth/data/profile_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_snapshot.dart';
+import 'package:kem_cho_metro/features/dm/data/dm_repository.dart';
+import 'package:kem_cho_metro/features/friends/data/friend_entry.dart';
 import 'package:kem_cho_metro/features/friends/data/friend_repository.dart';
 import 'package:kem_cho_metro/features/ride/data/chat_message.dart';
 import 'package:kem_cho_metro/features/safety/data/report_reason.dart';
@@ -139,8 +141,25 @@ class FakeCheckinRepository implements CheckinRepository {
 }
 
 class FakeFriendRepository implements FriendRepository {
+  FakeFriendRepository({List<FriendEntry> entries = const []})
+    : _entries = entries;
+
   final List<String> sent = [];
+  final List<String> accepted = [];
+  final List<String> removed = [];
+  List<FriendEntry> _entries;
+  final StreamController<List<FriendEntry>> _changes =
+      StreamController<List<FriendEntry>>.broadcast();
   Object? error;
+  Object? watchError;
+
+  List<FriendEntry> get entries => _entries;
+
+  /// Replaces the list, as a live update would.
+  set entries(List<FriendEntry> value) {
+    _entries = value;
+    _changes.add(value);
+  }
 
   @override
   Future<void> sendRequest(String userId) async {
@@ -148,6 +167,90 @@ class FakeFriendRepository implements FriendRepository {
     if (e != null) throw e;
     sent.add(userId);
   }
+
+  @override
+  Stream<List<FriendEntry>> watchFriends() async* {
+    final e = watchError;
+    if (e != null) throw e;
+    yield _entries;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> accept(String friendshipId) async {
+    final e = error;
+    if (e != null) throw e;
+    accepted.add(friendshipId);
+    _entries = [
+      for (final x in _entries)
+        if (x.friendshipId == friendshipId)
+          FriendEntry(
+            friendshipId: x.friendshipId,
+            rider: x.rider,
+            accepted: true,
+            incoming: x.incoming,
+            createdAt: x.createdAt,
+          )
+        else
+          x,
+    ];
+  }
+
+  @override
+  Future<void> remove(String friendshipId) async {
+    final e = error;
+    if (e != null) throw e;
+    removed.add(friendshipId);
+    _entries = [
+      for (final x in _entries)
+        if (x.friendshipId != friendshipId) x,
+    ];
+  }
+}
+
+/// Private messages with paging. [history] is newest first.
+class FakeDmRepository implements DmRepository {
+  List<ChatMessage> history = [];
+  final List<String> sent = [];
+  final List<DateTime?> pageRequests = [];
+  final StreamController<ChatMessage> _incoming =
+      StreamController<ChatMessage>.broadcast();
+  Object? fetchError;
+  Object? olderError;
+  Object? sendError;
+
+  @override
+  Future<List<ChatMessage>> fetchPage(
+    String friendId, {
+    DateTime? before,
+    int limit = DmRepository.pageSize,
+  }) async {
+    pageRequests.add(before);
+    final e = before == null ? fetchError : olderError;
+    if (e != null) throw e;
+    return history
+        .where((m) => before == null || m.createdAt.isBefore(before))
+        .take(limit)
+        .toList();
+  }
+
+  @override
+  Stream<ChatMessage> watchIncoming(String friendId) => _incoming.stream;
+
+  @override
+  Future<void> send({
+    required String id,
+    required String toUser,
+    required MessageKind kind,
+    String body = '',
+  }) async {
+    final e = sendError;
+    if (e != null) throw e;
+    sent.add(kind == MessageKind.text ? body : '[${kind.name}]');
+  }
+
+  /// The friend sends a message.
+  void receive(ChatMessage message) => _incoming.add(message);
 }
 
 class FakeRideRepository implements RideRepository {

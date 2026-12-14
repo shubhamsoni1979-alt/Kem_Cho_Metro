@@ -19,6 +19,7 @@ class ChatComposer extends StatefulWidget {
     this.myAvatar,
     this.validate,
     this.enabled = true,
+    this.maxLength = ChatMessage.maxLength,
   });
 
   /// Returns true when the message was accepted.
@@ -29,6 +30,9 @@ class ChatComposer extends StatefulWidget {
   /// Returns why the text can't be sent (shown under the box), or null.
   final String? Function(String text)? validate;
   final bool enabled;
+
+  /// Longest message, matching the database check.
+  final int maxLength;
 
   @override
   State<ChatComposer> createState() => _ChatComposerState();
@@ -131,7 +135,7 @@ class _ChatComposerState extends State<ChatComposer> {
                           enabled: enabled,
                           minLines: 1,
                           maxLines: 4,
-                          maxLength: ChatMessage.maxLength,
+                          maxLength: widget.maxLength,
                           maxLengthEnforcement: MaxLengthEnforcement.enforced,
                           keyboardType: TextInputType.multiline,
                           textCapitalization: TextCapitalization.sentences,
