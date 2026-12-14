@@ -12,6 +12,7 @@ import 'package:kem_cho_metro/features/home/data/timetable.dart';
 import 'package:kem_cho_metro/features/home/providers/map_providers.dart';
 import 'package:kem_cho_metro/features/home/providers/timetable_providers.dart';
 import 'package:kem_cho_metro/features/home/screens/home_screen.dart';
+import 'package:kem_cho_metro/features/safety/providers/safety_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,6 +47,7 @@ void main() {
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 10, 8, 13)),
       timetableProvider.overrideWith((ref) => timetable),
       sharedPreferencesProvider.overrideWithValue(prefs),
+      safetyRepositoryProvider.overrideWithValue(FakeSafetyRepository()),
       profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
       mapPresenceProvider.overrideWithValue(AsyncData(presence)),
     ],

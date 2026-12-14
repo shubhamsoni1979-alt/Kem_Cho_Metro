@@ -29,6 +29,15 @@ class SupabaseChatRepository implements ChatRepository {
   static const AppFailure tooFast = AppFailure(
     'Slow down a little. Try again in a second.',
   );
+  static const AppFailure blockedWords = AppFailure(
+    "That message has words that aren't allowed.",
+  );
+  static const AppFailure noLinks = AppFailure(
+    "New accounts can't share links in the first 24 hours.",
+  );
+  static const AppFailure banned = AppFailure(
+    'Your account is suspended, so you can’t send messages.',
+  );
   static const AppFailure noRide = AppFailure(
     'Your ride ended, so you can’t send messages.',
   );
@@ -65,6 +74,9 @@ class SupabaseChatRepository implements ChatRepository {
     if (error is AppFailure) return error;
     if (error is PostgrestException) {
       if (error.message.contains('rate_limited')) return tooFast;
+      if (error.message.contains('blocked_words')) return blockedWords;
+      if (error.message.contains('links_not_allowed')) return noLinks;
+      if (error.message.contains('banned')) return banned;
       // RLS refused the row: no active ride session.
       if (error.code == '42501') return noRide;
     }

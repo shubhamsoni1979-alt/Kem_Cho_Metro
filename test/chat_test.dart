@@ -19,6 +19,7 @@ import 'package:kem_cho_metro/features/ride/providers/chat_providers.dart';
 import 'package:kem_cho_metro/features/ride/providers/ride_providers.dart';
 import 'package:kem_cho_metro/features/ride/screens/ride_room_screen.dart';
 import 'package:kem_cho_metro/features/ride/widgets/chat_message_row.dart';
+import 'package:kem_cho_metro/features/safety/providers/safety_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -122,6 +123,7 @@ void main() {
             timetableProvider.overrideWith((ref) => timetable),
             rideRepositoryProvider.overrideWithValue(rides),
             chatRepositoryProvider.overrideWithValue(chat),
+            safetyRepositoryProvider.overrideWithValue(FakeSafetyRepository()),
             profileRepositoryProvider.overrideWithValue(
               FakeProfileRepository(),
             ),
@@ -279,7 +281,11 @@ void main() {
         find.byType(ChatMessageRow).evaluate().length,
         lessThan(chat.messages.length),
       );
-      await tester.fling(find.byType(CustomScrollView), const Offset(0, 2000), 3000);
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 2000),
+        3000,
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });

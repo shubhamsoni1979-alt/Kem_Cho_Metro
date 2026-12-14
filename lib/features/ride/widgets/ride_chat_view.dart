@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_failure.dart';
-import '../../../core/widgets/app_snack.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
 import '../../auth/providers/profile_providers.dart';
+import '../../home/providers/timetable_providers.dart';
+import '../../safety/widgets/report_sheet.dart';
 import '../data/chat_message.dart';
 import '../providers/chat_providers.dart';
 import 'chat_composer.dart';
@@ -22,6 +23,11 @@ class RideChatView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(myProfileProvider.select((p) => p.value?.avatar));
+    final isNew = ref.watch(
+      myProfileProvider.select(
+        (p) => p.value?.isNewAt(ref.read(clockProvider)()) ?? true,
+      ),
+    );
     final sender = ref.read(pendingMessagesProvider.notifier);
     return Column(
       children: [
@@ -31,6 +37,7 @@ class RideChatView extends ConsumerWidget {
           myAvatar: me,
           onSend: sender.send,
           onSticker: sender.sendSticker,
+          validate: (text) => messageProblem(text, isNewAccount: isNew),
         ),
       ],
     );
@@ -211,22 +218,33 @@ class _MessageListState extends ConsumerState<_MessageList> {
           ListTile(
             leading: const Icon(Icons.flag_rounded),
             title: Text('Report ${message.senderName}'),
-            onTap: () => _comingSoon(sheet),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              showReportSheet(
+                context,
+                targetUserId: message.userId,
+                targetName: message.senderName,
+                messageId: message.id,
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.block_rounded),
             title: Text('Block ${message.senderName}'),
-            onTap: () => _comingSoon(sheet),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              confirmAndBlock(
+                context,
+                ref,
+                userId: message.userId,
+                name: message.senderName,
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
       ),
     );
-  }
-
-  void _comingSoon(BuildContext sheet) {
-    Navigator.of(sheet).pop();
-    showAppSnack(context, 'Report and block are coming in the next update.');
   }
 }
 

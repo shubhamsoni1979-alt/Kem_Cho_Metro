@@ -16,6 +16,7 @@ import 'package:kem_cho_metro/features/ride/providers/chat_providers.dart';
 import 'package:kem_cho_metro/features/ride/providers/ride_providers.dart';
 import 'package:kem_cho_metro/features/ride/screens/ride_room_screen.dart';
 import 'package:kem_cho_metro/features/ride/widgets/ride_countdown.dart';
+import 'package:kem_cho_metro/features/safety/providers/safety_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
@@ -87,6 +88,7 @@ void main() {
             rideRepositoryProvider.overrideWithValue(rides),
             locationSourceProvider.overrideWithValue(location),
             chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+            safetyRepositoryProvider.overrideWithValue(FakeSafetyRepository()),
             profileRepositoryProvider.overrideWithValue(
               FakeProfileRepository(),
             ),

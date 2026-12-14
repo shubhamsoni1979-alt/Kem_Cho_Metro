@@ -8,6 +8,8 @@ import 'package:kem_cho_metro/features/checkin/data/checkin_repository.dart';
 import 'package:kem_cho_metro/features/checkin/data/checkin_snapshot.dart';
 import 'package:kem_cho_metro/features/friends/data/friend_repository.dart';
 import 'package:kem_cho_metro/features/ride/data/chat_message.dart';
+import 'package:kem_cho_metro/features/safety/data/report_reason.dart';
+import 'package:kem_cho_metro/features/safety/data/safety_repository.dart';
 import 'package:kem_cho_metro/features/ride/data/chat_repository.dart';
 import 'package:kem_cho_metro/features/ride/data/location_source.dart';
 import 'package:kem_cho_metro/features/ride/data/ride_failure.dart';
@@ -78,7 +80,12 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 class FakeProfileRepository implements ProfileRepository {
-  Profile profile = const Profile(id: 'me', name: 'rider_1', avatarSeed: 4);
+  Profile profile = Profile(
+    id: 'me',
+    name: 'rider_1',
+    avatarSeed: 4,
+    createdAt: DateTime(2026),
+  );
   Object? updateError;
 
   @override
@@ -228,5 +235,32 @@ class FakeChatRepository implements ChatRepository {
   void receive(ChatMessage message) {
     messages = [message, ...messages];
     _changes.add(messages);
+  }
+}
+
+class FakeSafetyRepository implements SafetyRepository {
+  Set<String> blocked = {};
+  final List<(String, String?, ReportReason)> reports = [];
+  Object? error;
+
+  @override
+  Future<void> block(String userId) async {
+    final e = error;
+    if (e != null) throw e;
+    blocked = {...blocked, userId};
+  }
+
+  @override
+  Future<Set<String>> fetchBlocked() async => blocked;
+
+  @override
+  Future<void> report({
+    required String targetUserId,
+    String? messageId,
+    required ReportReason reason,
+  }) async {
+    final e = error;
+    if (e != null) throw e;
+    reports.add((targetUserId, messageId, reason));
   }
 }

@@ -8,7 +8,7 @@
 // Body: { lat: number, lng: number, accuracy: number, mocked: boolean }
 // OK:   200 { station: 1-18, expires_at: ISO string }
 // Error: { error: <code> } with codes:
-//   not_signed_in (401), bad_request (400), rate_limited (429),
+//   not_signed_in (401), banned (403), bad_request (400), rate_limited (429),
 //   mocked_location (403), low_accuracy (422), too_far (403),
 //   not_configured (503), server_error (500)
 //
@@ -125,6 +125,15 @@ Deno.serve(async (req) => {
   });
 
   try {
+    // Banned users can't start rides.
+    const { data: profile, error: profileError } = await admin
+      .from("profiles")
+      .select("banned")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (profileError) throw profileError;
+    if (!profile || profile.banned) return reply(403, { error: "banned" });
+
     // 3. At most 5 attempts per hour. Every attempt counts, so guessing
     //    locations is slow.
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
