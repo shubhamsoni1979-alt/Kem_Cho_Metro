@@ -14,6 +14,9 @@ import '../../features/checkin/providers/checkin_providers.dart';
 import '../../features/friends/data/friend_repository.dart';
 import '../../features/friends/providers/friend_request_providers.dart';
 import '../../features/home/data/map_presence.dart';
+import '../../features/ride/data/ride_repository.dart';
+import '../../features/ride/data/ride_session.dart';
+import '../../features/ride/providers/ride_providers.dart';
 import '../../features/home/providers/map_providers.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
@@ -383,7 +386,25 @@ final List<Override> widgetPreviewOverrides = [
     const _PreviewCheckinRepository(),
   ),
   friendRepositoryProvider.overrideWithValue(const _PreviewFriendRepository()),
+  rideRepositoryProvider.overrideWithValue(const _PreviewRideRepository()),
 ];
+
+/// Locked at first; "I'm on the metro" opens a 45-minute session.
+class _PreviewRideRepository implements RideRepository {
+  const _PreviewRideRepository();
+
+  @override
+  Future<RideSession?> fetchActive() async => null;
+
+  @override
+  Future<RideSession> startRide() async {
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    return RideSession(
+      stationId: 1,
+      expiresAt: DateTime.now().add(const Duration(minutes: 45)),
+    );
+  }
+}
 
 /// Pretends to save; the preview's map uses [_previewPresence].
 class _PreviewCheckinRepository implements CheckinRepository {

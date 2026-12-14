@@ -14,3 +14,11 @@ String formatMinutesAway(int minutes) =>
 
 /// "1 rider", "3 riders".
 String ridersLabel(int count) => count == 1 ? '1 rider' : '$count riders';
+
+/// "44:59" for a countdown; hours are folded into minutes.
+String formatCountdown(Duration remaining) {
+  final d = remaining.isNegative ? Duration.zero : remaining;
+  final minutes = d.inMinutes.toString().padLeft(2, '0');
+  final seconds = (d.inSeconds % 60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
+}

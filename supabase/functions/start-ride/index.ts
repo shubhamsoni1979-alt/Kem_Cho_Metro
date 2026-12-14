@@ -1,0 +1,169 @@
+// start-ride: opens a 45-minute ride session if the phone is at a station.
+//
+// Deploy:  supabase functions deploy start-ride
+// The function reads SUPABASE_URL, SUPABASE_ANON_KEY and
+// SUPABASE_SERVICE_ROLE_KEY from the environment Supabase provides. The
+// service role key never leaves the server.
+//
+// Body: { lat: number, lng: number, accuracy: number, mocked: boolean }
+// OK:   200 { station: 1-18, expires_at: ISO string }
+// Error: { error: <code> } with codes:
+//   not_signed_in (401), bad_request (400), rate_limited (429),
+//   mocked_location (403), low_accuracy (422), too_far (403),
+//   not_configured (503), server_error (500)
+//
+// Coordinates are only used for the distance check. They are never stored
+// or logged.
+
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+// FILL THESE IN: [lat, lng] for each station, in the same order as
+// assets/timetable.json. Stations left as null are skipped.
+const STATIONS: ([number, number] | null)[] = [
+  null, // 1  Thaltej Gam
+  null, // 2  Thaltej
+  null, // 3  Doordarshan Kendra
+  null, // 4  Gurukul Road
+  null, // 5  Gujarat University
+  null, // 6  Commerce Six Roads
+  null, // 7  SP Stadium
+  null, // 8  Old High Court
+  null, // 9  Shahpur
+  null, // 10 Gheekanta
+  null, // 11 Kalupur Railway Station
+  null, // 12 Kankaria East
+  null, // 13 Apparel Park
+  null, // 14 Amraiwadi
+  null, // 15 Rabari Colony
+  null, // 16 Vastral
+  null, // 17 Nirant Cross Road
+  null, // 18 Vastral Gam
+];
+
+const MAX_ACCURACY_M = 50;
+const MAX_DISTANCE_M = 100;
+const MAX_STARTS_PER_HOUR = 5;
+const SESSION_MINUTES = 45;
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function reply(status: number, body: Record<string, unknown>): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+/** Distance in metres between two points (haversine). */
+function distanceM(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const r = 6371000;
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * r * Math.asin(Math.sqrt(a));
+}
+
+/** The nearest configured station: its id (1-18) and distance. */
+function nearestStation(lat: number, lng: number) {
+  let best: { id: number; distance: number } | null = null;
+  STATIONS.forEach((coords, i) => {
+    if (!coords) return;
+    const d = distanceM(lat, lng, coords[0], coords[1]);
+    if (!best || d < best.distance) best = { id: i + 1, distance: d };
+  });
+  return best as { id: number; distance: number } | null;
+}
+
+function isNum(v: unknown): v is number {
+  return typeof v === "number" && Number.isFinite(v);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply(405, { error: "bad_request" });
+
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+  // 1. A real signed-in user. The anon key alone has no user, so it fails.
+  const token = (req.headers.get("Authorization") ?? "")
+    .replace(/^Bearer\s+/i, "");
+  if (!token) return reply(401, { error: "not_signed_in" });
+  const auth = createClient(url, anonKey, {
+    auth: { persistSession: false },
+  });
+  const { data: userData, error: userError } = await auth.auth.getUser(token);
+  const user = userData?.user;
+  if (userError || !user) return reply(401, { error: "not_signed_in" });
+
+  // 2. A well-formed body.
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return reply(400, { error: "bad_request" });
+  }
+  const { lat, lng, accuracy, mocked } = body;
+  if (
+    !isNum(lat) || !isNum(lng) || !isNum(accuracy) ||
+    typeof mocked !== "boolean" ||
+    Math.abs(lat) > 90 || Math.abs(lng) > 180 || accuracy < 0
+  ) {
+    return reply(400, { error: "bad_request" });
+  }
+
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  try {
+    // 3. At most 5 attempts per hour. Every attempt counts, so guessing
+    //    locations is slow.
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count, error: countError } = await admin
+      .from("ride_starts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", since);
+    if (countError) throw countError;
+    if ((count ?? 0) >= MAX_STARTS_PER_HOUR) {
+      return reply(429, { error: "rate_limited" });
+    }
+    const { error: logError } = await admin
+      .from("ride_starts")
+      .insert({ user_id: user.id });
+    if (logError) throw logError;
+
+    // 4. Location checks.
+    if (mocked) return reply(403, { error: "mocked_location" });
+    if (accuracy > MAX_ACCURACY_M) return reply(422, { error: "low_accuracy" });
+    const nearest = nearestStation(lat, lng);
+    if (!nearest) return reply(503, { error: "not_configured" });
+    if (nearest.distance > MAX_DISTANCE_M) {
+      return reply(403, { error: "too_far" });
+    }
+
+    // 5. Open the session. Only the station id is stored.
+    const expiresAt = new Date(Date.now() + SESSION_MINUTES * 60 * 1000)
+      .toISOString();
+    const { error: upsertError } = await admin.from("ride_sessions").upsert({
+      user_id: user.id,
+      station: nearest.id,
+      expires_at: expiresAt,
+    });
+    if (upsertError) throw upsertError;
+
+    return reply(200, { station: nearest.id, expires_at: expiresAt });
+  } catch (_e) {
+    // Never echo internal errors to the client.
+    return reply(500, { error: "server_error" });
+  }
+});
