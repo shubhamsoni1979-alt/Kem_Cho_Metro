@@ -5,12 +5,10 @@ import '../../../core/models/avatar_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_avatar.dart';
-import '../../../core/widgets/app_snack.dart';
 import '../data/chat_message.dart';
 
-/// Snapchat-style input bar: camera, a rounded "Chat" box whose mic turns
-/// into a send arrow when there's text, my avatar sticker, and plus.
-/// Camera, mic and plus are placeholders for now.
+/// Snapchat-style input bar: a rounded "Chat" box with a send arrow, and my
+/// avatar sticker.
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
     super.key,
@@ -60,8 +58,6 @@ class _ChatComposerState extends State<ChatComposer> {
     if (ok && clear) _controller.clear();
   }
 
-  void _soon(String what) => showAppSnack(context, '$what is coming soon.');
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -74,9 +70,11 @@ class _ChatComposerState extends State<ChatComposer> {
         border: Border(top: BorderSide(color: colors.line)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.sm,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.sm,
         ),
         child: ValueListenableBuilder<TextEditingValue>(
           valueListenable: _controller,
@@ -111,11 +109,6 @@ class _ChatComposerState extends State<ChatComposer> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              IconButton(
-                tooltip: 'Camera',
-                onPressed: enabled ? () => _soon('Camera') : null,
-                icon: const Icon(Icons.photo_camera_rounded),
-              ),
               Expanded(
                 child: Container(
                   constraints: const BoxConstraints(
@@ -160,19 +153,10 @@ class _ChatComposerState extends State<ChatComposer> {
                           final blocked =
                               hasText &&
                               widget.validate?.call(value.text) != null;
-                          if (!hasText) {
-                            return IconButton(
-                              tooltip: 'Voice note',
-                              onPressed: enabled
-                                  ? () => _soon('Voice notes')
-                                  : null,
-                              icon: const Icon(Icons.mic_rounded),
-                            );
-                          }
                           return IconButton(
                             tooltip: 'Send',
                             color: colors.orangeText,
-                            onPressed: enabled && !_busy && !blocked
+                            onPressed: enabled && hasText && !_busy && !blocked
                                 ? () => _run(
                                     () => widget.onSend(_controller.text),
                                     clear: true,
@@ -195,11 +179,6 @@ class _ChatComposerState extends State<ChatComposer> {
                 icon: avatar == null
                     ? const Icon(Icons.face_rounded)
                     : AppAvatar(config: avatar, size: AppAvatarSize.small),
-              ),
-              IconButton(
-                tooltip: 'More',
-                onPressed: enabled ? () => _soon('More options') : null,
-                icon: const Icon(Icons.add_circle_outline_rounded),
               ),
             ],
           ),

@@ -111,13 +111,11 @@ void main() {
     Future<void> type(WidgetTester tester, String text) =>
         tester.enterText(find.byType(TextField), text);
 
-    testWidgets('header: avatar, name, call placeholders', (tester) async {
+    testWidgets('header: avatar, name, no call buttons', (tester) async {
       await pump(tester);
       expect(find.widgetWithText(AppBar, 'kinjal'), findsOneWidget);
-      await tester.tap(find.byTooltip('Voice call'));
-      await tester.pump();
-      expect(find.text('Calling is coming soon.'), findsOneWidget);
-      expect(find.byTooltip('Video call'), findsOneWidget);
+      expect(find.byTooltip('Voice call'), findsNothing);
+      expect(find.byTooltip('Video call'), findsNothing);
     });
 
     testWidgets('empty chat invites a hello', (tester) async {
