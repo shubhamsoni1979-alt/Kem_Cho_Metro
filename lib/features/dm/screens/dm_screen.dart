@@ -6,7 +6,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_failure.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_snack.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
@@ -33,7 +32,6 @@ class DmScreen extends ConsumerWidget {
     final blocked = ref.watch(
       blockedUsersProvider.select((v) => v.value?.contains(friend.id) ?? false),
     );
-    void soon(String what) => showAppSnack(context, '$what is coming soon.');
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -51,16 +49,6 @@ class DmScreen extends ConsumerWidget {
               icon: const Icon(Icons.grid_3x3_rounded),
               onPressed: () => _play(context),
             ),
-          IconButton(
-            tooltip: 'Voice call',
-            onPressed: () => soon('Calling'),
-            icon: const Icon(Icons.call_rounded),
-          ),
-          IconButton(
-            tooltip: 'Video call',
-            onPressed: () => soon('Video calling'),
-            icon: const Icon(Icons.videocam_rounded),
-          ),
         ],
       ),
       body: SafeArea(

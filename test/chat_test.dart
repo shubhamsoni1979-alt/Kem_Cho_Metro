@@ -174,13 +174,18 @@ void main() {
     ) async {
       chat.gate = Completer<void>();
       await pump(tester);
-      // Empty box: the mic shows instead of send.
-      expect(find.byTooltip('Send'), findsNothing);
-      expect(find.byTooltip('Voice note'), findsOneWidget);
+      bool canSend() =>
+          tester
+              .widget<IconButton>(
+                find.widgetWithIcon(IconButton, Icons.send_rounded),
+              )
+              .onPressed !=
+          null;
+      expect(canSend(), isFalse);
 
       await type(tester, '  ');
       await tester.pump();
-      expect(find.byTooltip('Send'), findsNothing);
+      expect(canSend(), isFalse);
 
       await type(tester, 'Kem cho, all!');
       await tester.pump();
@@ -360,15 +365,11 @@ void main() {
       expect(find.text('Playing voice notes is coming soon.'), findsOneWidget);
     });
 
-    testWidgets('camera, mic and plus are placeholders', (tester) async {
+    testWidgets('no unfinished buttons in the input bar', (tester) async {
       await pump(tester);
-      await tester.tap(find.byTooltip('Camera'));
-      await tester.pump();
-      expect(find.text('Camera is coming soon.'), findsOneWidget);
-      await tester.tap(find.byTooltip('Voice note'));
-      await tester.pump();
-      expect(find.text('Voice notes is coming soon.'), findsOneWidget);
-      expect(chat.sent, isEmpty);
+      for (final label in const ['Camera', 'Voice note', 'More']) {
+        expect(find.byTooltip(label), findsNothing);
+      }
     });
 
     testWidgets('scrolled up: new messages keep my place and show a button', (
