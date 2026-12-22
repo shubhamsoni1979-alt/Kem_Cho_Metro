@@ -69,7 +69,7 @@ const String _restart = 'Please close the app and open it again.';
 void _installErrorHandlers() {
   // Errors thrown while building, laying out or painting widgets.
   FlutterError.onError = (details) {
-    FlutterError.presentError(details);
+    if (kDebugMode) FlutterError.presentError(details);
     _logError(details.exception, details.stack);
   };
 
@@ -85,7 +85,9 @@ void _installErrorHandlers() {
   }
 }
 
+/// Debug builds only: release builds log nothing.
 void _logError(Object error, StackTrace? stack) {
+  if (!kDebugMode) return;
   developer.log(
     'Unhandled error',
     name: 'kem_cho_metro',

@@ -2,4 +2,5 @@
 <resources>
     <!-- Matches AppColors.light.background so launch has no colour jump. -->
     <color name="launch_background">#FFFFFF</color>
+	<color name="ic_launcher_background">#F26A1B</color>
 </resources>
