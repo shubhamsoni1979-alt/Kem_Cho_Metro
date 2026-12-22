@@ -43,13 +43,13 @@ Messages are not end-to-end encrypted.
 
 - Ride room messages disappear from the room after 2 hours. We keep a copy for safety checks until you delete your account.
 - Everything else is kept until you delete your account.
-- Backups held by our hosting provider may keep deleted data for up to [NUMBER] days.
+- Backups held by our hosting provider may keep deleted data for up to [BACKUP DAYS] days.
 
 ## Delete your account
 
 **In the app:** Profile > Settings > Delete account. Type DELETE to confirm. Your account, profile, messages, friends, games, streak and stamps are deleted straight away. This cannot be undone.
 
-**Without the app:** email [SUPPORT EMAIL] from the address you signed up with, with the subject "Delete my Kem Cho Metro account". We will delete it within [NUMBER] days.
+**Without the app:** email [SUPPORT EMAIL] from the address you signed up with, with the subject "Delete my Kem Cho Metro account". We will delete it within [DELETION DAYS] days.
 
 ## Your rights
 
@@ -69,4 +69,4 @@ If we change what we collect, we will update this page and tell you in the app.
 
 ## Contact and complaints
 
-Grievance contact: [NAME], [SUPPORT EMAIL], [POSTAL ADDRESS]
+Grievance contact: [GRIEVANCE NAME], [SUPPORT EMAIL], [POSTAL ADDRESS]

@@ -20,7 +20,7 @@ Record that video at a station. Without it a reviewer cannot see the chat or ran
 | Does the app collect or share required user data types? | Yes |
 | Is all data encrypted in transit? | Yes |
 | How do users create an account? | Username and password (email) |
-| Can users request deletion? | Yes, in the app and at your web deletion link |
+| Can users request deletion? | Yes, in the app and at `https://YOUR-SITE/privacy/#delete-your-account` |
 | Is any data shared with third parties? | No. Supabase stores it for you as a service provider |
 
 **Data types.** Every item is collected, not shared.

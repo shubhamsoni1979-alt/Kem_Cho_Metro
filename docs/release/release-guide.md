@@ -6,7 +6,7 @@ Do the parts in order. Commands run from the project folder on a Mac.
 
 - [ ] Every file in `supabase/migrations` has been run, oldest first
 - [ ] Both functions are deployed: `supabase functions deploy start-ride` and `supabase functions deploy delete-account`
-- [ ] Privacy, Terms and Community rules pages are online, with every `[PLACEHOLDER]` filled in
+- [ ] Privacy, Terms and Community rules pages are online, with every blank in `docs/release/site-details.json` filled in (see `website/README.md`)
 - [ ] `lib/core/config/links.dart` has your real pages and a mailbox you read
 - [ ] `in.kemchometro.app` is the app ID you want. It can never change after the first upload
 - [ ] Flutter and Android Studio are installed, and `flutter doctor` shows no Android problems
