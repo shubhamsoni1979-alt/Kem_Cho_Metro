@@ -17,27 +17,27 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-// FILL THESE IN: [lat, lng] for each station, in the same order as
-// assets/timetable.json. Stations left as null are skipped.
+// [lat, lng] of each station from OpenStreetMap (ODbL), in the same order as
+// assets/timetable.json. Keep both lists the same. null skips a station.
 const STATIONS: ([number, number] | null)[] = [
-  null, // 1  Thaltej Gam
-  null, // 2  Thaltej
-  null, // 3  Doordarshan Kendra
-  null, // 4  Gurukul Road
-  null, // 5  Gujarat University
-  null, // 6  Commerce Six Roads
-  null, // 7  SP Stadium
-  null, // 8  Old High Court
-  null, // 9  Shahpur
-  null, // 10 Gheekanta
-  null, // 11 Kalupur Railway Station
-  null, // 12 Kankaria East
-  null, // 13 Apparel Park
-  null, // 14 Amraiwadi
-  null, // 15 Rabari Colony
-  null, // 16 Vastral
-  null, // 17 Nirant Cross Road
-  null, // 18 Vastral Gam
+  [23.05021, 72.50701], // 1  Thaltej Gam
+  [23.04975, 72.51602], // 2  Thaltej
+  [23.04818, 72.52442], // 3  Doordarshan Kendra
+  [23.04588, 72.53487], // 4  Gurukul Road
+  [23.04485, 72.54353], // 5  Gujarat University
+  [23.0407, 72.55297], // 6  Commerce Six Roads
+  [23.03984, 72.56168], // 7  SP Stadium
+  [23.03756, 72.56706], // 8  Old High Court
+  [23.03921, 72.58103], // 9  Shahpur
+  [23.02879, 72.58678], // 10 Gheekanta
+  [23.02469, 72.60314], // 11 Kalupur Railway Station
+  [23.01546, 72.607], // 12 Kankaria East
+  [23.01067, 72.61801], // 13 Apparel Park
+  [23.00787, 72.62838], // 14 Amraiwadi
+  [23.00547, 72.63541], // 15 Rabari Colony
+  [23.0036, 72.64759], // 16 Vastral
+  [22.99994, 72.65853], // 17 Nirant Cross Road
+  [22.99714, 72.66739], // 18 Vastral Gam
 ];
 
 const MAX_ACCURACY_M = 50;

@@ -1,5 +1,5 @@
 {
-  "_note": "Times are 24-hour local time. lat/lng 0.0 are PLACEHOLDERS: fill each from Google Maps (right-click the station > copy coordinates).",
+  "_note": "Times are 24-hour local time. Station coordinates are from OpenStreetMap (ODbL). Keep them the same as STATIONS in supabase/functions/start-ride/index.ts.",
   "version": 2,
   "line": "East-West",
   "firstTrain": "06:20",
@@ -10,110 +10,110 @@
     {
       "id": 1,
       "name": "Thaltej Gam",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.05021,
+      "lng": 72.50701
     },
     {
       "id": 2,
       "name": "Thaltej",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.04975,
+      "lng": 72.51602
     },
     {
       "id": 3,
       "name": "Doordarshan Kendra",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.04818,
+      "lng": 72.52442
     },
     {
       "id": 4,
       "name": "Gurukul Road",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.04588,
+      "lng": 72.53487
     },
     {
       "id": 5,
       "name": "Gujarat University",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.04485,
+      "lng": 72.54353
     },
     {
       "id": 6,
       "name": "Commerce Six Roads",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.0407,
+      "lng": 72.55297
     },
     {
       "id": 7,
       "name": "SP Stadium",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.03984,
+      "lng": 72.56168
     },
     {
       "id": 8,
       "name": "Old High Court",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.03756,
+      "lng": 72.56706
     },
     {
       "id": 9,
       "name": "Shahpur",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.03921,
+      "lng": 72.58103
     },
     {
       "id": 10,
       "name": "Gheekanta",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.02879,
+      "lng": 72.58678
     },
     {
       "id": 11,
       "name": "Kalupur Railway Station",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.02469,
+      "lng": 72.60314
     },
     {
       "id": 12,
       "name": "Kankaria East",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.01546,
+      "lng": 72.607
     },
     {
       "id": 13,
       "name": "Apparel Park",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.01067,
+      "lng": 72.61801
     },
     {
       "id": 14,
       "name": "Amraiwadi",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.00787,
+      "lng": 72.62838
     },
     {
       "id": 15,
       "name": "Rabari Colony",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.00547,
+      "lng": 72.63541
     },
     {
       "id": 16,
       "name": "Vastral",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 23.0036,
+      "lng": 72.64759
     },
     {
       "id": 17,
       "name": "Nirant Cross Road",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 22.99994,
+      "lng": 72.65853
     },
     {
       "id": 18,
       "name": "Vastral Gam",
-      "lat": 0.0,
-      "lng": 0.0
+      "lat": 22.99714,
+      "lng": 72.66739
     }
   ]
 }

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// One metro station. lat/lng are 0.0 until filled in from Google Maps.
+/// One metro station. lat/lng match STATIONS in start-ride.
 @immutable
 class Station {
   const Station({
@@ -22,7 +22,7 @@ class Station {
   final double lat;
   final double lng;
 
-  /// True while the coordinates are still the 0.0 placeholders.
+  /// False if the coordinates are missing (0.0).
   bool get hasLocation => lat != 0 || lng != 0;
 
   Map<String, dynamic> toMap() => {
