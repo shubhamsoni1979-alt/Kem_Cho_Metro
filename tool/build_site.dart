@@ -1,4 +1,5 @@
-// Builds the public pages in website/ from docs/release.
+// Builds the legal pages in website/ from docs/release. The home page,
+// website/index.html, is written by hand.
 //
 //   dart run tool/build_site.dart
 import 'dart:convert';
@@ -53,7 +54,6 @@ void main() {
   final draft = missing.isNotEmpty;
   return (
     {
-      'website/index.html': _page(null, _home, draft: draft),
       for (final MapEntry(:key, :value) in sources.entries)
         'website/$key/index.html': _page(key, value, draft: draft),
     },
@@ -61,19 +61,8 @@ void main() {
   );
 }
 
-const String _home = '''
-# Kem Cho Metro
-
-A friendly app for people who ride the Ahmedabad Metro. For adults aged 18 and over.
-
-- [Terms of Use](terms.md)
-- [Privacy Policy](privacy-policy.md)
-- [Community Rules](community-rules.md)
-- [Delete your account](privacy-policy.md#delete-your-account)
-''';
-
-String _page(String? current, String markdown, {required bool draft}) {
-  final root = current == null ? './' : '../';
+String _page(String current, String markdown, {required bool draft}) {
+  const root = '../';
   final title = markdown.split('\n').first.substring(2);
   final nav = [
     for (final MapEntry(:key, :value) in pages.entries)
