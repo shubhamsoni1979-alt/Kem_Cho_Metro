@@ -7,7 +7,9 @@ import 'core/widgets/loading_view.dart';
 import 'features/auth/providers/auth_providers.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/home/screens/home_screen.dart';
+import 'features/settings/providers/consent_provider.dart';
 import 'features/settings/providers/theme_mode_provider.dart';
+import 'features/settings/screens/consent_screen.dart';
 
 class KemChoMetroApp extends ConsumerWidget {
   const KemChoMetroApp({super.key});
@@ -31,7 +33,10 @@ class KemChoMetroApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),
-      home: const AuthGate(),
+      // The data notice comes first, once per phone.
+      home: ref.watch(consentProvider)
+          ? const AuthGate()
+          : const ConsentScreen(),
     );
   }
 }

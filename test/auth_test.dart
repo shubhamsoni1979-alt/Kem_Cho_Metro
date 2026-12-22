@@ -14,6 +14,7 @@ import 'package:kem_cho_metro/features/auth/screens/login_screen.dart';
 import 'package:kem_cho_metro/features/auth/screens/sign_up_screen.dart';
 import 'package:kem_cho_metro/features/checkin/providers/checkin_providers.dart';
 import 'package:kem_cho_metro/features/safety/providers/safety_providers.dart';
+import 'package:kem_cho_metro/features/settings/data/consent_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -200,7 +201,9 @@ void main() {
   });
 
   testWidgets('Signing out from Profile returns to Login', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      ConsentRepository.key: ConsentRepository.version,
+    });
     final prefs = await SharedPreferences.getInstance();
     final auth = FakeAuthRepository()..setSignedIn(true);
     await tester.pumpWidget(

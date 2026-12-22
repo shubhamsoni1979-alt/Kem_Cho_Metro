@@ -10,13 +10,14 @@ import '../../../core/widgets/avatar_ring.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/form_error_text.dart';
 import '../../../core/widgets/loading_view.dart';
+import '../../settings/screens/settings_screen.dart';
 import '../data/profile.dart';
 import '../providers/auth_providers.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/avatar_editor_sheet.dart';
 import '../widgets/nickname_editor.dart';
 
-/// Change nickname and avatar, and log out.
+/// Change nickname and avatar, open Settings, and log out.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -24,7 +25,18 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(myProfileProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: profile.when(
           data: (p) => _ProfileBody(profile: p),

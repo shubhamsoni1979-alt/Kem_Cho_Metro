@@ -19,6 +19,45 @@ import 'package:kem_cho_metro/features/ride/data/location_source.dart';
 import 'package:kem_cho_metro/features/ride/data/ride_failure.dart';
 import 'package:kem_cho_metro/features/ride/data/ride_repository.dart';
 import 'package:kem_cho_metro/features/ride/data/ride_session.dart';
+import 'package:kem_cho_metro/features/settings/data/account_privacy.dart';
+import 'package:kem_cho_metro/features/settings/data/account_repository.dart';
+
+/// Privacy switches and account deletion in memory.
+class FakeAccountRepository implements AccountRepository {
+  AccountPrivacy privacy = const AccountPrivacy();
+  final List<AccountPrivacy> saves = [];
+  int deletes = 0;
+  Object? fetchError;
+  Object? saveError;
+  Object? deleteError;
+
+  /// When set, saves and deletes wait for it.
+  Completer<void>? gate;
+
+  @override
+  Future<AccountPrivacy> fetchPrivacy() async {
+    final e = fetchError;
+    if (e != null) throw e;
+    return privacy;
+  }
+
+  @override
+  Future<void> savePrivacy(AccountPrivacy value) async {
+    await gate?.future;
+    final e = saveError;
+    if (e != null) throw e;
+    saves.add(value);
+    privacy = value;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await gate?.future;
+    final e = deleteError;
+    if (e != null) throw e;
+    deletes++;
+  }
+}
 
 /// In-memory auth for tests. Set [signInError] / [signUpOutcome] to steer it.
 class FakeAuthRepository implements AuthRepository {

@@ -44,6 +44,9 @@ class SupabaseGameRepository implements GameRepository {
   static const AppFailure noRide = AppFailure(
     'Start your ride first to play with riders on your train.',
   );
+  static const AppFailure ridingQuietly = AppFailure(
+    'Ride quietly is on. Turn it off in Settings to play with other riders.',
+  );
   static const AppFailure notFriends = AppFailure(
     'You can only play with friends here.',
   );
@@ -141,6 +144,7 @@ class SupabaseGameRepository implements GameRepository {
     if (error is PostgrestException) {
       final m = error.message;
       if (m.contains('no_ride')) return noRide;
+      if (m.contains('riding_quietly')) return ridingQuietly;
       if (m.contains('not_friends') || m.contains('blocked')) return notFriends;
       if (m.contains('not_your_turn')) return notYourTurn;
       if (m.contains('cell_taken')) return cellTaken;
