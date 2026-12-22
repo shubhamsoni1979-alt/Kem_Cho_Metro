@@ -34,7 +34,11 @@ import '../../features/safety/data/safety_repository.dart';
 import '../../features/safety/providers/safety_providers.dart';
 import '../../features/home/providers/map_providers.dart';
 import '../../features/home/screens/home_screen.dart';
+import '../../features/settings/data/account_privacy.dart';
+import '../../features/settings/data/account_repository.dart';
+import '../../features/settings/providers/account_providers.dart';
 import '../../features/settings/providers/theme_mode_provider.dart';
+import '../../features/settings/screens/consent_screen.dart';
 import '../../features/settings/widgets/theme_toggle_button.dart';
 import '../models/avatar_config.dart';
 import 'fake_game_server.dart';
@@ -337,12 +341,24 @@ class _ScreensDemo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppButton(
-      label: 'Open Home screen',
-      icon: Icons.home_rounded,
-      onPressed: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const HomeScreen())),
+    void open(Widget screen) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    return Column(
+      spacing: AppSpacing.md,
+      children: [
+        AppButton(
+          label: 'Open Home screen',
+          icon: Icons.home_rounded,
+          onPressed: () => open(const HomeScreen()),
+        ),
+        AppButton(
+          label: 'Open first-launch notice',
+          icon: Icons.privacy_tip_rounded,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => open(const ConsentScreen()),
+        ),
+      ],
     );
   }
 }
@@ -404,6 +420,7 @@ final List<Override> widgetPreviewOverrides = [
   profileRepositoryProvider.overrideWithValue(
     const _PreviewProfileRepository(),
   ),
+  accountRepositoryProvider.overrideWith((ref) => _PreviewAccountRepository()),
   mapPresenceProvider.overrideWithValue(AsyncData(_previewPresence)),
   checkinRepositoryProvider.overrideWithValue(
     const _PreviewCheckinRepository(),
@@ -552,6 +569,24 @@ class _PreviewCheckinRepository implements CheckinRepository {
   @override
   Future<void> checkIn(int stationId) =>
       Future<void>.delayed(const Duration(milliseconds: 700));
+}
+
+/// Keeps the switches in memory; deleting only pretends.
+class _PreviewAccountRepository implements AccountRepository {
+  static const Duration _delay = Duration(milliseconds: 700);
+  AccountPrivacy _privacy = const AccountPrivacy();
+
+  @override
+  Future<AccountPrivacy> fetchPrivacy() async => _privacy;
+
+  @override
+  Future<void> savePrivacy(AccountPrivacy privacy) async {
+    await Future<void>.delayed(_delay);
+    _privacy = privacy;
+  }
+
+  @override
+  Future<void> deleteAccount() => Future<void>.delayed(_delay);
 }
 
 /// A 3-day streak, five stamps and one quest done.
