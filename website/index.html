@@ -3,31 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Kem Cho Metro</title>
+  <title>Kem Cho Metro: meet riders on the Ahmedabad Metro</title>
+  <meta name="description" content="See who's at your Ahmedabad Metro station, chat while you ride and play a quick game before your stop. For adults aged 18 and over.">
+  <meta property="og:title" content="Kem Cho Metro">
+  <meta property="og:description" content="See who's at your station, chat while you ride and play a quick game before your stop.">
+  <meta name="theme-color" content="#f26a1b">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./home.css">
 </head>
-<body>
-  <header>
-    <a class="brand" href="./"><img src="./icon.svg" alt="" width="36" height="36">Kem Cho Metro</a>
-    <nav aria-label="Pages">
+<body class="home">
+  <div class="hero">
+    <header>
+      <a class="brand" href="./"><img src="./icon.svg" alt="" width="36" height="36">Kem Cho Metro</a>
+    </header>
+    <div class="hero-in">
+      <div class="pitch">
+        <h1>Say kem cho on the metro</h1>
+        <p>See who's at your station, chat while you ride, and play a quick game before your stop. Made for riders on Ahmedabad's East-West line.</p>
+        <p class="soon">Coming soon to Google Play</p>
+        <p class="age">For adults aged 18 and over</p>
+      </div>
+      <div class="phone"><img src="./img/home.webp" width="824" height="1720" alt="The app's home screen: a map of the line with four riders at Thaltej Gam, and the next trains to Vastral Gam."></div>
+    </div>
+  </div>
+
+  <main>
+    <section aria-labelledby="ride">
+      <h2 id="ride">One ride, four stops</h2>
+      <div class="line">
+        <div class="track" aria-hidden="true"><img src="./img/train.svg" alt="" width="56" height="56"></div>
+        <ol>
+          <li>
+            <div>
+              <h3>At your station</h3>
+              <p>Check in to any of the 18 stations and see who else is waiting. The next trains are listed below the map, as estimates.</p>
+            </div>
+            <div class="shot low"><img src="./img/home.webp" width="824" height="1720" loading="lazy" alt="Station card for Thaltej Gam with train times, a check-in button and a Who's here button."></div>
+          </li>
+          <li>
+            <div>
+              <h3>On the train</h3>
+              <p>Tap "I'm on the metro" at a station to open the ride room for 45 minutes. Everyone in it is riding too, and a new question each day gets people talking.</p>
+            </div>
+            <div class="shot low"><img src="./img/ride-room.webp" width="824" height="1720" loading="lazy" alt="Ride room chat. Asha asks if anyone is going to Kalupur, and Vivek and you reply."></div>
+          </li>
+          <li>
+            <div>
+              <h3>Before you get off</h3>
+              <p>Play tic-tac-toe with a rider in the room, or challenge a friend.</p>
+            </div>
+            <div class="shot"><img src="./img/game.webp" width="824" height="1720" loading="lazy" alt="A game of tic-tac-toe against Vivek, part way through."></div>
+          </li>
+          <li>
+            <div>
+              <h3>After the ride</h3>
+              <p>Collect a stamp for each station you ride from and keep your daily streak going. Add people you liked as friends and message them any time.</p>
+            </div>
+            <div class="shot"><img src="./img/passport.webp" width="824" height="1720" loading="lazy" alt="The station passport, with stamps collected at some of the 18 stations."></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="safety" aria-labelledby="safety">
+      <h2 id="safety">You decide who sees you</h2>
+      <dl>
+        <div><dt>Ride quietly</dt><dd>One switch hides you from Who's here and from random games.</dd></div>
+        <div><dt>Report or block</dt><dd>Open any rider or message to do it. Someone you block can't message you.</dd></div>
+        <div><dt>Location, only when you ask</dt><dd>We check it when you tap "I'm on the metro". We save the station, never your coordinates.</dd></div>
+        <div><dt>Leave whenever you like</dt><dd>Delete your account in Settings and your data goes with it.</dd></div>
+      </dl>
+      <p>Read the <a href="./rules/">Community Rules</a> that everyone agrees to follow.</p>
+    </section>
+  </main>
+
+  <footer>
+    <nav aria-label="Legal">
       <a href="./terms/">Terms</a>
       <a href="./privacy/">Privacy</a>
       <a href="./rules/">Community rules</a>
+      <a href="./privacy/#delete-your-account">Delete your account</a>
     </nav>
-  </header>
-  <main>
-    <p class="draft"><strong>Draft.</strong> This page is not final.</p>
-    <h1>Kem Cho Metro</h1>
-    <p>A friendly app for people who ride the Ahmedabad Metro. For adults aged 18 and over.</p>
-    <ul>
-      <li><a href="./terms/">Terms of Use</a></li>
-      <li><a href="./privacy/">Privacy Policy</a></li>
-      <li><a href="./rules/">Community Rules</a></li>
-      <li><a href="./privacy/#delete-your-account">Delete your account</a></li>
-    </ul>
-  </main>
-  <footer>Not affiliated with Gujarat Metro Rail Corporation (GMRC) Limited.</footer>
+    <p>Kem Cho Metro is independent and not affiliated with Gujarat Metro Rail Corporation (GMRC) Limited. Screenshots show sample riders. Station locations © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+  </footer>
 </body>
 </html>

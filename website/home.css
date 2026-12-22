@@ -1,0 +1,84 @@
+/* Home page only. Colours come from style.css. */
+.home { --orange: #f26a1b; --on-orange: #16161d; }
+.home header, .home main, .home footer, .hero-in { max-width: 68rem; }
+.home h1, .home h2, .home h3 { font-family: ui-rounded, "Avenir Next", "Nunito", system-ui, sans-serif; font-weight: 800; text-wrap: balance; }
+
+.hero { overflow: hidden; background: linear-gradient(135deg, #ff9a3c, var(--orange)); color: var(--on-orange); }
+.hero header { border: 0; }
+.hero .brand { color: inherit; }
+.hero a:focus-visible { outline-color: var(--on-orange); }
+.hero-in {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 2rem 4rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+}
+.pitch { padding-block: 2rem 4rem; }
+.home h1 { margin-bottom: 1.25rem; font-size: clamp(2.75rem, 7.5vw, 5rem); line-height: 1; letter-spacing: -0.03em; }
+.pitch p { max-width: 32rem; margin-bottom: 1.75rem; font-size: 1.1875rem; line-height: 1.55; }
+.pitch .soon { display: inline-block; margin-bottom: 0.75rem; padding: 0.75rem 1.375rem; border-radius: 999px; background: var(--on-orange); color: #ffffff; font-size: 1.0625rem; font-weight: 700; }
+.pitch .age { margin: 0; font-size: 1rem; }
+.phone { justify-self: center; width: min(100%, 19rem); height: 33rem; }
+.phone img, .shot img { display: block; width: 100%; height: auto; }
+.phone img { border: 8px solid var(--on-orange); border-radius: 2.5rem; }
+
+.home main { padding-block: 5rem; }
+.home h2 { margin: 0 0 2.5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; }
+.home h3 { margin: 0 0 0.5rem; font-size: 1.625rem; line-height: 1.2; }
+
+/* The metro line. The train is sticky, so it rides down as you scroll. */
+.line { position: relative; padding-left: 5.5rem; }
+.track { position: absolute; inset: 0 auto 0 0; width: 3.5rem; }
+.track::before { content: ""; position: absolute; inset: 0 auto 0 calc(50% - 4px); width: 8px; border-radius: 4px; background: var(--orange); }
+.track img { position: sticky; z-index: 2; top: 45vh; display: block; padding: 4px; border-radius: 50%; background: var(--bg); }
+.line ol { margin: 0; padding: 0; list-style: none; }
+.line li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 20rem;
+  align-items: center;
+  gap: 1.5rem 4rem;
+  margin: 0;
+  padding-block: 2rem;
+}
+.line li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 13px);
+  left: calc(-3.75rem - 13px);
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 6px solid var(--orange);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.line p { max-width: 30rem; margin: 0; font-size: 1.125rem; }
+.shot { overflow: hidden; aspect-ratio: 412 / 480; border: 1px solid var(--line); border-radius: 1.5rem; background: #111114; }
+.shot img { height: 100%; object-fit: cover; object-position: top; }
+.shot.low img { object-position: bottom; }
+
+.safety { margin-top: 5rem; padding: clamp(1.5rem, 5vw, 3.5rem); border-radius: 2rem; background: var(--card); }
+.safety dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem 3.5rem; margin: 0 0 2rem; }
+.safety dt { margin-bottom: 0.25rem; font-size: 1.1875rem; font-weight: 700; }
+.safety dd { margin: 0; }
+.safety p { margin: 0; }
+
+.home footer nav { margin-bottom: 0.75rem; }
+
+@media (max-width: 48rem) {
+  .hero-in { grid-template-columns: 1fr; }
+  .pitch { padding-block: 1rem 0; }
+  .phone { height: 25rem; }
+  .home main { padding-block: 3.5rem; }
+  .line { padding-left: 3.5rem; }
+  .track { width: 2.5rem; }
+  .track img { width: 2.5rem; height: 2.5rem; }
+  .line li { grid-template-columns: 1fr; }
+  .line li::before { top: 2.125rem; left: calc(-2.25rem - 13px); }
+  .shot { max-width: 20rem; }
+  .safety { margin-top: 3rem; }
+}

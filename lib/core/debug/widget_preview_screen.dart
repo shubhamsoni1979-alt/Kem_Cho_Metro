@@ -408,7 +408,7 @@ class _PreviewProfileRepository implements ProfileRepository {
   @override
   Future<Profile> fetchMyProfile() async => Profile(
     id: 'preview',
-    name: 'preview_rider',
+    name: 'riya',
     avatarSeed: 5,
     createdAt: DateTime(2026),
   );
@@ -481,7 +481,7 @@ class _PreviewChatRepository implements ChatRepository {
       sample('a', 'asha', 1, 'Kem cho! Anyone going to Kalupur?'),
       sample('a', 'asha', 1, 'Train is packed today 😅'),
       sample('v', 'vivek', 2, 'Going till Gheekanta'),
-      sample('preview', 'preview_rider', 5, 'Same, till Kalupur!'),
+      sample('preview', 'riya', 5, 'Same, till Kalupur!'),
       sample('v', 'vivek', 2, 'AC is working at least'),
       ChatMessage(
         id: 'sample-sticker',
@@ -491,19 +491,6 @@ class _PreviewChatRepository implements ChatRepository {
         body: '',
         kind: MessageKind.sticker,
         createdAt: start.add(const Duration(minutes: 5)),
-      ),
-      ChatMessage(
-        id: 'sample-voice',
-        userId: 'v',
-        senderName: 'vivek',
-        avatar: AvatarConfig.fromSeed(2),
-        body: '',
-        kind: MessageKind.voice,
-        meta: const {
-          'duration_ms': 14000,
-          'bars': [0.2, 0.5, 0.9, 0.6, 0.3, 0.7, 1, 0.4, 0.6, 0.2],
-        },
-        createdAt: start.add(const Duration(minutes: 6)),
       ),
     ].reversed.toList();
   }
@@ -530,7 +517,7 @@ class _PreviewChatRepository implements ChatRepository {
       ChatMessage(
         id: id,
         userId: 'preview',
-        senderName: 'preview_rider',
+        senderName: 'riya',
         avatar: AvatarConfig.fromSeed(5),
         body: body,
         kind: kind,
@@ -765,7 +752,7 @@ MapRider _previewRider(String name, int seed) =>
 /// Sample riders so the map's glows, friends and group can be seen.
 final MapPresence _previewPresence = MapPresence(
   countsByStation: const {0: 4, 4: 2, 8: 1, 10: 6, 15: 4},
-  me: _previewRider('preview_rider', 5),
+  me: _previewRider('riya', 5),
   myStation: 0,
   ridersHere: [
     _previewRider('asha', 1),
