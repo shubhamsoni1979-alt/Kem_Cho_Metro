@@ -27,7 +27,7 @@ Kem Cho Metro has zero tolerance for child sexual abuse and exploitation (CSAE).
 
 We remove this content and ban the account as soon as we know about it. We report confirmed CSAM to the authorities, including through India's National Cyber Crime Reporting Portal. No one under 18 may use the app.
 
-Child safety contact: [NAME], [CHILD SAFETY EMAIL]
+Child safety contact: [CHILD SAFETY NAME], [CHILD SAFETY EMAIL]
 
 ## Report and block
 

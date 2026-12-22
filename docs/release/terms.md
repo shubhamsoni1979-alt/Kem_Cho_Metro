@@ -23,7 +23,7 @@ You must be 18 or older. You may not use the app if we have banned you.
 
 ## How to behave
 
-Our [Community Rules]([COMMUNITY RULES LINK]) are part of these terms. In short: be polite, respect a no, and never harass, threaten, scam or sexually exploit anyone.
+Our [Community Rules](community-rules.md) are part of these terms. In short: be polite, respect a no, and never harass, threaten, scam or sexually exploit anyone.
 
 You also must not:
 
@@ -50,7 +50,7 @@ We don't check who riders are, and we can't promise that what they say is true. 
 
 ## Your privacy
 
-Our [Privacy Policy]([PRIVACY POLICY LINK]) explains what we collect and why.
+Our [Privacy Policy](privacy-policy.md) explains what we collect and why.
 
 ## Leaving
 
@@ -82,4 +82,4 @@ The laws of India apply to these terms. Please write to us first, so we can try 
 
 Questions: [SUPPORT EMAIL]
 
-Grievance contact: [NAME], [SUPPORT EMAIL], [POSTAL ADDRESS]
+Grievance contact: [GRIEVANCE NAME], [SUPPORT EMAIL], [POSTAL ADDRESS]
